@@ -31,3 +31,7 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
   every case and prints per-file pass counts; expected-failures.txt
   (711 lines) gates the stubs. check.sh green locally; starting counts
   recorded above.
+- 2026-12-03: fixed red M0 CI (run 47202881509): dropped
+  swift-actions/setup-swift@v2 (no Ubuntu 26.04 support; standalone 6.0.3
+  toolchain breaks against Xcode 26.6 SDK on macos-latest) in favor of the
+  runner's preinstalled Swift (ADR-0001). check.sh green locally.
