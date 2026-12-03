@@ -1,8 +1,9 @@
 # Status
 
-- **Current milestone:** M1 (Percent-encoding and hosts without IDNA)
-- **Last done:** M0 — skeleton, CI, vendored oracles, conformance harness.
-- **Next step:** M1, as `ROADMAP.md` describes it.
+- **Current milestone:** M2 (Parser and serializer)
+- **Last done:** M1 — percent-encoding, IPv4/IPv6 parsing and serialization,
+  opaque hosts, forbidden code points.
+- **Next step:** M2, the basic URL parser state machine and serializer.
 - **Blocked on:** nothing.
 
 ## M0 starting pass counts (2026-12-03)
@@ -35,3 +36,7 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
   swift-actions/setup-swift@v2 (no Ubuntu 26.04 support; standalone 6.0.3
   toolchain breaks against Xcode 26.6 SDK on macos-latest) in favor of the
   runner's preinstalled Swift (ADR-0001). check.sh green locally.
+- 2026-12-03: M1 done — IPv4 parser (dotted/hex/octal, <4-part padding) and
+  serializer, IPv6 parser (compression, embedded IPv4, validation errors) and
+  serializer (shortest form), forbidden host/domain code points, opaque hosts.
+  26 IPv4/IPv6 + 7 host unit tests, all green; percent-encoding.json 7/7.
