@@ -1,711 +1,593 @@
 # Cases expected to fail, one per line: <suite>#<index>: <reason>
-# M0: the parser and IDNA ToASCII are stubs (Parser.swift, Domain.swift).
-# The list only ever shrinks as M1 implements the parser and ToASCII.
-urltestdata.json#0: parser not implemented (M0 stub)
-urltestdata.json#1: parser not implemented (M0 stub)
-urltestdata.json#2: parser not implemented (M0 stub)
-urltestdata.json#3: parser not implemented (M0 stub)
-urltestdata.json#4: parser not implemented (M0 stub)
-urltestdata.json#5: parser not implemented (M0 stub)
-urltestdata.json#6: parser not implemented (M0 stub)
-urltestdata.json#7: parser not implemented (M0 stub)
-urltestdata.json#8: parser not implemented (M0 stub)
-urltestdata.json#9: parser not implemented (M0 stub)
-urltestdata.json#10: parser not implemented (M0 stub)
-urltestdata.json#11: parser not implemented (M0 stub)
-urltestdata.json#12: parser not implemented (M0 stub)
-urltestdata.json#13: parser not implemented (M0 stub)
-urltestdata.json#14: parser not implemented (M0 stub)
-urltestdata.json#15: parser not implemented (M0 stub)
-urltestdata.json#18: parser not implemented (M0 stub)
-urltestdata.json#23: parser not implemented (M0 stub)
-urltestdata.json#24: parser not implemented (M0 stub)
-urltestdata.json#25: parser not implemented (M0 stub)
-urltestdata.json#26: parser not implemented (M0 stub)
-urltestdata.json#27: parser not implemented (M0 stub)
-urltestdata.json#28: parser not implemented (M0 stub)
-urltestdata.json#29: parser not implemented (M0 stub)
-urltestdata.json#30: parser not implemented (M0 stub)
-urltestdata.json#31: parser not implemented (M0 stub)
-urltestdata.json#32: parser not implemented (M0 stub)
-urltestdata.json#33: parser not implemented (M0 stub)
-urltestdata.json#34: parser not implemented (M0 stub)
-urltestdata.json#35: parser not implemented (M0 stub)
-urltestdata.json#36: parser not implemented (M0 stub)
-urltestdata.json#37: parser not implemented (M0 stub)
-urltestdata.json#38: parser not implemented (M0 stub)
-urltestdata.json#39: parser not implemented (M0 stub)
-urltestdata.json#40: parser not implemented (M0 stub)
-urltestdata.json#41: parser not implemented (M0 stub)
-urltestdata.json#42: parser not implemented (M0 stub)
-urltestdata.json#43: parser not implemented (M0 stub)
-urltestdata.json#44: parser not implemented (M0 stub)
-urltestdata.json#45: parser not implemented (M0 stub)
-urltestdata.json#46: parser not implemented (M0 stub)
-urltestdata.json#47: parser not implemented (M0 stub)
-urltestdata.json#48: parser not implemented (M0 stub)
-urltestdata.json#49: parser not implemented (M0 stub)
-urltestdata.json#50: parser not implemented (M0 stub)
-urltestdata.json#51: parser not implemented (M0 stub)
-urltestdata.json#52: parser not implemented (M0 stub)
-urltestdata.json#53: parser not implemented (M0 stub)
-urltestdata.json#54: parser not implemented (M0 stub)
-urltestdata.json#55: parser not implemented (M0 stub)
-urltestdata.json#56: parser not implemented (M0 stub)
-urltestdata.json#57: parser not implemented (M0 stub)
-urltestdata.json#58: parser not implemented (M0 stub)
-urltestdata.json#59: parser not implemented (M0 stub)
-urltestdata.json#60: parser not implemented (M0 stub)
-urltestdata.json#61: parser not implemented (M0 stub)
-urltestdata.json#62: parser not implemented (M0 stub)
-urltestdata.json#63: parser not implemented (M0 stub)
-urltestdata.json#64: parser not implemented (M0 stub)
-urltestdata.json#65: parser not implemented (M0 stub)
-urltestdata.json#66: parser not implemented (M0 stub)
-urltestdata.json#67: parser not implemented (M0 stub)
-urltestdata.json#68: parser not implemented (M0 stub)
-urltestdata.json#73: parser not implemented (M0 stub)
-urltestdata.json#74: parser not implemented (M0 stub)
-urltestdata.json#76: parser not implemented (M0 stub)
-urltestdata.json#77: parser not implemented (M0 stub)
-urltestdata.json#78: parser not implemented (M0 stub)
-urltestdata.json#79: parser not implemented (M0 stub)
-urltestdata.json#80: parser not implemented (M0 stub)
-urltestdata.json#81: parser not implemented (M0 stub)
-urltestdata.json#82: parser not implemented (M0 stub)
-urltestdata.json#83: parser not implemented (M0 stub)
-urltestdata.json#88: parser not implemented (M0 stub)
-urltestdata.json#89: parser not implemented (M0 stub)
-urltestdata.json#90: parser not implemented (M0 stub)
-urltestdata.json#91: parser not implemented (M0 stub)
-urltestdata.json#92: parser not implemented (M0 stub)
-urltestdata.json#93: parser not implemented (M0 stub)
-urltestdata.json#94: parser not implemented (M0 stub)
-urltestdata.json#95: parser not implemented (M0 stub)
-urltestdata.json#96: parser not implemented (M0 stub)
-urltestdata.json#97: parser not implemented (M0 stub)
-urltestdata.json#98: parser not implemented (M0 stub)
-urltestdata.json#99: parser not implemented (M0 stub)
-urltestdata.json#100: parser not implemented (M0 stub)
-urltestdata.json#101: parser not implemented (M0 stub)
-urltestdata.json#102: parser not implemented (M0 stub)
-urltestdata.json#103: parser not implemented (M0 stub)
-urltestdata.json#104: parser not implemented (M0 stub)
-urltestdata.json#105: parser not implemented (M0 stub)
-urltestdata.json#106: parser not implemented (M0 stub)
-urltestdata.json#107: parser not implemented (M0 stub)
-urltestdata.json#108: parser not implemented (M0 stub)
-urltestdata.json#109: parser not implemented (M0 stub)
-urltestdata.json#110: parser not implemented (M0 stub)
-urltestdata.json#111: parser not implemented (M0 stub)
-urltestdata.json#112: parser not implemented (M0 stub)
-urltestdata.json#113: parser not implemented (M0 stub)
-urltestdata.json#114: parser not implemented (M0 stub)
-urltestdata.json#115: parser not implemented (M0 stub)
-urltestdata.json#116: parser not implemented (M0 stub)
-urltestdata.json#117: parser not implemented (M0 stub)
-urltestdata.json#118: parser not implemented (M0 stub)
-urltestdata.json#119: parser not implemented (M0 stub)
-urltestdata.json#120: parser not implemented (M0 stub)
-urltestdata.json#121: parser not implemented (M0 stub)
-urltestdata.json#122: parser not implemented (M0 stub)
-urltestdata.json#123: parser not implemented (M0 stub)
-urltestdata.json#124: parser not implemented (M0 stub)
-urltestdata.json#125: parser not implemented (M0 stub)
-urltestdata.json#126: parser not implemented (M0 stub)
-urltestdata.json#127: parser not implemented (M0 stub)
-urltestdata.json#128: parser not implemented (M0 stub)
-urltestdata.json#129: parser not implemented (M0 stub)
-urltestdata.json#130: parser not implemented (M0 stub)
-urltestdata.json#131: parser not implemented (M0 stub)
-urltestdata.json#132: parser not implemented (M0 stub)
-urltestdata.json#133: parser not implemented (M0 stub)
-urltestdata.json#134: parser not implemented (M0 stub)
-urltestdata.json#135: parser not implemented (M0 stub)
-urltestdata.json#136: parser not implemented (M0 stub)
-urltestdata.json#137: parser not implemented (M0 stub)
-urltestdata.json#138: parser not implemented (M0 stub)
-urltestdata.json#139: parser not implemented (M0 stub)
-urltestdata.json#140: parser not implemented (M0 stub)
-urltestdata.json#141: parser not implemented (M0 stub)
-urltestdata.json#142: parser not implemented (M0 stub)
-urltestdata.json#143: parser not implemented (M0 stub)
-urltestdata.json#144: parser not implemented (M0 stub)
-urltestdata.json#145: parser not implemented (M0 stub)
-urltestdata.json#146: parser not implemented (M0 stub)
-urltestdata.json#147: parser not implemented (M0 stub)
-urltestdata.json#148: parser not implemented (M0 stub)
-urltestdata.json#149: parser not implemented (M0 stub)
-urltestdata.json#150: parser not implemented (M0 stub)
-urltestdata.json#151: parser not implemented (M0 stub)
-urltestdata.json#152: parser not implemented (M0 stub)
-urltestdata.json#153: parser not implemented (M0 stub)
-urltestdata.json#154: parser not implemented (M0 stub)
-urltestdata.json#155: parser not implemented (M0 stub)
-urltestdata.json#156: parser not implemented (M0 stub)
-urltestdata.json#157: parser not implemented (M0 stub)
-urltestdata.json#158: parser not implemented (M0 stub)
-urltestdata.json#159: parser not implemented (M0 stub)
-urltestdata.json#160: parser not implemented (M0 stub)
-urltestdata.json#161: parser not implemented (M0 stub)
-urltestdata.json#162: parser not implemented (M0 stub)
-urltestdata.json#163: parser not implemented (M0 stub)
-urltestdata.json#164: parser not implemented (M0 stub)
-urltestdata.json#165: parser not implemented (M0 stub)
-urltestdata.json#166: parser not implemented (M0 stub)
-urltestdata.json#167: parser not implemented (M0 stub)
-urltestdata.json#168: parser not implemented (M0 stub)
-urltestdata.json#169: parser not implemented (M0 stub)
-urltestdata.json#170: parser not implemented (M0 stub)
-urltestdata.json#171: parser not implemented (M0 stub)
-urltestdata.json#172: parser not implemented (M0 stub)
-urltestdata.json#173: parser not implemented (M0 stub)
-urltestdata.json#174: parser not implemented (M0 stub)
-urltestdata.json#175: parser not implemented (M0 stub)
-urltestdata.json#176: parser not implemented (M0 stub)
-urltestdata.json#177: parser not implemented (M0 stub)
-urltestdata.json#178: parser not implemented (M0 stub)
-urltestdata.json#179: parser not implemented (M0 stub)
-urltestdata.json#180: parser not implemented (M0 stub)
-urltestdata.json#182: parser not implemented (M0 stub)
-urltestdata.json#183: parser not implemented (M0 stub)
-urltestdata.json#184: parser not implemented (M0 stub)
-urltestdata.json#185: parser not implemented (M0 stub)
-urltestdata.json#186: parser not implemented (M0 stub)
-urltestdata.json#188: parser not implemented (M0 stub)
-urltestdata.json#189: parser not implemented (M0 stub)
-urltestdata.json#190: parser not implemented (M0 stub)
-urltestdata.json#191: parser not implemented (M0 stub)
-urltestdata.json#192: parser not implemented (M0 stub)
-urltestdata.json#193: parser not implemented (M0 stub)
-urltestdata.json#194: parser not implemented (M0 stub)
-urltestdata.json#195: parser not implemented (M0 stub)
-urltestdata.json#196: parser not implemented (M0 stub)
-urltestdata.json#197: parser not implemented (M0 stub)
-urltestdata.json#198: parser not implemented (M0 stub)
-urltestdata.json#199: parser not implemented (M0 stub)
-urltestdata.json#200: parser not implemented (M0 stub)
-urltestdata.json#201: parser not implemented (M0 stub)
-urltestdata.json#202: parser not implemented (M0 stub)
-urltestdata.json#203: parser not implemented (M0 stub)
-urltestdata.json#204: parser not implemented (M0 stub)
-urltestdata.json#205: parser not implemented (M0 stub)
-urltestdata.json#206: parser not implemented (M0 stub)
-urltestdata.json#207: parser not implemented (M0 stub)
-urltestdata.json#208: parser not implemented (M0 stub)
-urltestdata.json#209: parser not implemented (M0 stub)
-urltestdata.json#210: parser not implemented (M0 stub)
-urltestdata.json#211: parser not implemented (M0 stub)
-urltestdata.json#212: parser not implemented (M0 stub)
-urltestdata.json#213: parser not implemented (M0 stub)
-urltestdata.json#214: parser not implemented (M0 stub)
-urltestdata.json#215: parser not implemented (M0 stub)
-urltestdata.json#216: parser not implemented (M0 stub)
-urltestdata.json#217: parser not implemented (M0 stub)
-urltestdata.json#218: parser not implemented (M0 stub)
-urltestdata.json#219: parser not implemented (M0 stub)
-urltestdata.json#220: parser not implemented (M0 stub)
-urltestdata.json#221: parser not implemented (M0 stub)
-urltestdata.json#222: parser not implemented (M0 stub)
-urltestdata.json#223: parser not implemented (M0 stub)
-urltestdata.json#224: parser not implemented (M0 stub)
-urltestdata.json#225: parser not implemented (M0 stub)
-urltestdata.json#226: parser not implemented (M0 stub)
-urltestdata.json#227: parser not implemented (M0 stub)
-urltestdata.json#228: parser not implemented (M0 stub)
-urltestdata.json#229: parser not implemented (M0 stub)
-urltestdata.json#230: parser not implemented (M0 stub)
-urltestdata.json#231: parser not implemented (M0 stub)
-urltestdata.json#232: parser not implemented (M0 stub)
-urltestdata.json#233: parser not implemented (M0 stub)
-urltestdata.json#234: parser not implemented (M0 stub)
-urltestdata.json#235: parser not implemented (M0 stub)
-urltestdata.json#246: parser not implemented (M0 stub)
-urltestdata.json#247: parser not implemented (M0 stub)
-urltestdata.json#248: parser not implemented (M0 stub)
-urltestdata.json#249: parser not implemented (M0 stub)
-urltestdata.json#253: parser not implemented (M0 stub)
-urltestdata.json#254: parser not implemented (M0 stub)
-urltestdata.json#255: parser not implemented (M0 stub)
-urltestdata.json#256: parser not implemented (M0 stub)
-urltestdata.json#257: parser not implemented (M0 stub)
-urltestdata.json#258: parser not implemented (M0 stub)
-urltestdata.json#259: parser not implemented (M0 stub)
-urltestdata.json#260: parser not implemented (M0 stub)
-urltestdata.json#261: parser not implemented (M0 stub)
-urltestdata.json#262: parser not implemented (M0 stub)
-urltestdata.json#263: parser not implemented (M0 stub)
-urltestdata.json#264: parser not implemented (M0 stub)
-urltestdata.json#265: parser not implemented (M0 stub)
-urltestdata.json#266: parser not implemented (M0 stub)
-urltestdata.json#267: parser not implemented (M0 stub)
-urltestdata.json#268: parser not implemented (M0 stub)
-urltestdata.json#269: parser not implemented (M0 stub)
-urltestdata.json#270: parser not implemented (M0 stub)
-urltestdata.json#271: parser not implemented (M0 stub)
-urltestdata.json#272: parser not implemented (M0 stub)
-urltestdata.json#273: parser not implemented (M0 stub)
-urltestdata.json#274: parser not implemented (M0 stub)
-urltestdata.json#275: parser not implemented (M0 stub)
-urltestdata.json#276: parser not implemented (M0 stub)
-urltestdata.json#277: parser not implemented (M0 stub)
-urltestdata.json#283: parser not implemented (M0 stub)
-urltestdata.json#284: parser not implemented (M0 stub)
-urltestdata.json#286: parser not implemented (M0 stub)
-urltestdata.json#287: parser not implemented (M0 stub)
-urltestdata.json#288: parser not implemented (M0 stub)
-urltestdata.json#289: parser not implemented (M0 stub)
-urltestdata.json#290: parser not implemented (M0 stub)
-urltestdata.json#291: parser not implemented (M0 stub)
-urltestdata.json#292: parser not implemented (M0 stub)
-urltestdata.json#293: parser not implemented (M0 stub)
-urltestdata.json#294: parser not implemented (M0 stub)
-urltestdata.json#295: parser not implemented (M0 stub)
-urltestdata.json#296: parser not implemented (M0 stub)
-urltestdata.json#301: parser not implemented (M0 stub)
-urltestdata.json#302: parser not implemented (M0 stub)
-urltestdata.json#303: parser not implemented (M0 stub)
-urltestdata.json#304: parser not implemented (M0 stub)
-urltestdata.json#305: parser not implemented (M0 stub)
-urltestdata.json#306: parser not implemented (M0 stub)
-urltestdata.json#307: parser not implemented (M0 stub)
-urltestdata.json#308: parser not implemented (M0 stub)
-urltestdata.json#315: parser not implemented (M0 stub)
-urltestdata.json#316: parser not implemented (M0 stub)
-urltestdata.json#317: parser not implemented (M0 stub)
-urltestdata.json#321: parser not implemented (M0 stub)
-urltestdata.json#322: parser not implemented (M0 stub)
-urltestdata.json#327: parser not implemented (M0 stub)
-urltestdata.json#328: parser not implemented (M0 stub)
-urltestdata.json#329: parser not implemented (M0 stub)
-urltestdata.json#330: parser not implemented (M0 stub)
-urltestdata.json#344: parser not implemented (M0 stub)
-urltestdata.json#345: parser not implemented (M0 stub)
-urltestdata.json#346: parser not implemented (M0 stub)
-urltestdata.json#347: parser not implemented (M0 stub)
-urltestdata.json#348: parser not implemented (M0 stub)
-urltestdata.json#349: parser not implemented (M0 stub)
-urltestdata.json#350: parser not implemented (M0 stub)
-urltestdata.json#351: parser not implemented (M0 stub)
-urltestdata.json#352: parser not implemented (M0 stub)
-urltestdata.json#353: parser not implemented (M0 stub)
-urltestdata.json#354: parser not implemented (M0 stub)
-urltestdata.json#355: parser not implemented (M0 stub)
-urltestdata.json#356: parser not implemented (M0 stub)
-urltestdata.json#357: parser not implemented (M0 stub)
-urltestdata.json#358: parser not implemented (M0 stub)
-urltestdata.json#359: parser not implemented (M0 stub)
-urltestdata.json#360: parser not implemented (M0 stub)
-urltestdata.json#361: parser not implemented (M0 stub)
-urltestdata.json#362: parser not implemented (M0 stub)
-urltestdata.json#363: parser not implemented (M0 stub)
-urltestdata.json#366: parser not implemented (M0 stub)
-urltestdata.json#367: parser not implemented (M0 stub)
-urltestdata.json#368: parser not implemented (M0 stub)
-urltestdata.json#371: parser not implemented (M0 stub)
-urltestdata.json#372: parser not implemented (M0 stub)
-urltestdata.json#373: parser not implemented (M0 stub)
-urltestdata.json#376: parser not implemented (M0 stub)
-urltestdata.json#377: parser not implemented (M0 stub)
-urltestdata.json#378: parser not implemented (M0 stub)
-urltestdata.json#381: parser not implemented (M0 stub)
-urltestdata.json#382: parser not implemented (M0 stub)
-urltestdata.json#383: parser not implemented (M0 stub)
-urltestdata.json#384: parser not implemented (M0 stub)
-urltestdata.json#385: parser not implemented (M0 stub)
-urltestdata.json#386: parser not implemented (M0 stub)
-urltestdata.json#387: parser not implemented (M0 stub)
-urltestdata.json#388: parser not implemented (M0 stub)
-urltestdata.json#389: parser not implemented (M0 stub)
-urltestdata.json#390: parser not implemented (M0 stub)
-urltestdata.json#391: parser not implemented (M0 stub)
-urltestdata.json#392: parser not implemented (M0 stub)
-urltestdata.json#393: parser not implemented (M0 stub)
-urltestdata.json#394: parser not implemented (M0 stub)
-urltestdata.json#399: parser not implemented (M0 stub)
-urltestdata.json#400: parser not implemented (M0 stub)
-urltestdata.json#401: parser not implemented (M0 stub)
-urltestdata.json#402: parser not implemented (M0 stub)
-urltestdata.json#403: parser not implemented (M0 stub)
-urltestdata.json#404: parser not implemented (M0 stub)
-urltestdata.json#414: parser not implemented (M0 stub)
-urltestdata.json#415: parser not implemented (M0 stub)
-urltestdata.json#416: parser not implemented (M0 stub)
-urltestdata.json#455: parser not implemented (M0 stub)
-urltestdata.json#456: parser not implemented (M0 stub)
-urltestdata.json#457: parser not implemented (M0 stub)
-urltestdata.json#504: parser not implemented (M0 stub)
-urltestdata.json#505: parser not implemented (M0 stub)
-urltestdata.json#510: parser not implemented (M0 stub)
-urltestdata.json#511: parser not implemented (M0 stub)
-urltestdata.json#512: parser not implemented (M0 stub)
-urltestdata.json#513: parser not implemented (M0 stub)
-urltestdata.json#514: parser not implemented (M0 stub)
-urltestdata.json#515: parser not implemented (M0 stub)
-urltestdata.json#516: parser not implemented (M0 stub)
-urltestdata.json#517: parser not implemented (M0 stub)
-urltestdata.json#518: parser not implemented (M0 stub)
-urltestdata.json#520: parser not implemented (M0 stub)
-urltestdata.json#521: parser not implemented (M0 stub)
-urltestdata.json#522: parser not implemented (M0 stub)
-urltestdata.json#523: parser not implemented (M0 stub)
-urltestdata.json#524: parser not implemented (M0 stub)
-urltestdata.json#525: parser not implemented (M0 stub)
-urltestdata.json#526: parser not implemented (M0 stub)
-urltestdata.json#527: parser not implemented (M0 stub)
-urltestdata.json#528: parser not implemented (M0 stub)
-urltestdata.json#529: parser not implemented (M0 stub)
-urltestdata.json#530: parser not implemented (M0 stub)
-urltestdata.json#531: parser not implemented (M0 stub)
-urltestdata.json#532: parser not implemented (M0 stub)
-urltestdata.json#533: parser not implemented (M0 stub)
-urltestdata.json#534: parser not implemented (M0 stub)
-urltestdata.json#535: parser not implemented (M0 stub)
-urltestdata.json#537: parser not implemented (M0 stub)
-urltestdata.json#538: parser not implemented (M0 stub)
-urltestdata.json#542: parser not implemented (M0 stub)
-urltestdata.json#545: parser not implemented (M0 stub)
-urltestdata.json#546: parser not implemented (M0 stub)
-urltestdata.json#547: parser not implemented (M0 stub)
-urltestdata.json#548: parser not implemented (M0 stub)
-urltestdata.json#551: parser not implemented (M0 stub)
-urltestdata.json#552: parser not implemented (M0 stub)
-urltestdata.json#560: parser not implemented (M0 stub)
-urltestdata.json#561: parser not implemented (M0 stub)
-urltestdata.json#562: parser not implemented (M0 stub)
-urltestdata.json#563: parser not implemented (M0 stub)
-urltestdata.json#564: parser not implemented (M0 stub)
-urltestdata.json#565: parser not implemented (M0 stub)
-urltestdata.json#566: parser not implemented (M0 stub)
-urltestdata.json#567: parser not implemented (M0 stub)
-urltestdata.json#568: parser not implemented (M0 stub)
-urltestdata.json#569: parser not implemented (M0 stub)
-urltestdata.json#570: parser not implemented (M0 stub)
-urltestdata.json#571: parser not implemented (M0 stub)
-urltestdata.json#572: parser not implemented (M0 stub)
-urltestdata.json#573: parser not implemented (M0 stub)
-urltestdata.json#574: parser not implemented (M0 stub)
-urltestdata.json#575: parser not implemented (M0 stub)
-urltestdata.json#576: parser not implemented (M0 stub)
-urltestdata.json#577: parser not implemented (M0 stub)
-urltestdata.json#578: parser not implemented (M0 stub)
-urltestdata.json#579: parser not implemented (M0 stub)
-urltestdata.json#580: parser not implemented (M0 stub)
-urltestdata.json#581: parser not implemented (M0 stub)
-urltestdata.json#582: parser not implemented (M0 stub)
-urltestdata.json#583: parser not implemented (M0 stub)
-urltestdata.json#584: parser not implemented (M0 stub)
-urltestdata.json#585: parser not implemented (M0 stub)
-urltestdata.json#586: parser not implemented (M0 stub)
-urltestdata.json#587: parser not implemented (M0 stub)
-urltestdata.json#588: parser not implemented (M0 stub)
-urltestdata.json#589: parser not implemented (M0 stub)
-urltestdata.json#590: parser not implemented (M0 stub)
-urltestdata.json#591: parser not implemented (M0 stub)
-urltestdata.json#592: parser not implemented (M0 stub)
-urltestdata.json#593: parser not implemented (M0 stub)
-urltestdata.json#594: parser not implemented (M0 stub)
-urltestdata.json#595: parser not implemented (M0 stub)
-urltestdata.json#596: parser not implemented (M0 stub)
-urltestdata.json#597: parser not implemented (M0 stub)
-urltestdata.json#598: parser not implemented (M0 stub)
-urltestdata.json#599: parser not implemented (M0 stub)
-urltestdata.json#600: parser not implemented (M0 stub)
-urltestdata.json#601: parser not implemented (M0 stub)
-urltestdata.json#602: parser not implemented (M0 stub)
-urltestdata.json#603: parser not implemented (M0 stub)
-urltestdata.json#604: parser not implemented (M0 stub)
-urltestdata.json#605: parser not implemented (M0 stub)
-urltestdata.json#606: parser not implemented (M0 stub)
-urltestdata.json#607: parser not implemented (M0 stub)
-urltestdata.json#608: parser not implemented (M0 stub)
-urltestdata.json#609: parser not implemented (M0 stub)
-urltestdata.json#610: parser not implemented (M0 stub)
-urltestdata.json#611: parser not implemented (M0 stub)
-urltestdata.json#612: parser not implemented (M0 stub)
-urltestdata.json#613: parser not implemented (M0 stub)
-urltestdata.json#614: parser not implemented (M0 stub)
-urltestdata.json#615: parser not implemented (M0 stub)
-urltestdata.json#616: parser not implemented (M0 stub)
-urltestdata.json#617: parser not implemented (M0 stub)
-urltestdata.json#618: parser not implemented (M0 stub)
-urltestdata.json#619: parser not implemented (M0 stub)
-urltestdata.json#620: parser not implemented (M0 stub)
-urltestdata.json#621: parser not implemented (M0 stub)
-urltestdata.json#622: parser not implemented (M0 stub)
-urltestdata.json#623: parser not implemented (M0 stub)
-urltestdata.json#624: parser not implemented (M0 stub)
-urltestdata.json#625: parser not implemented (M0 stub)
-urltestdata.json#626: parser not implemented (M0 stub)
-urltestdata.json#627: parser not implemented (M0 stub)
-urltestdata.json#628: parser not implemented (M0 stub)
-urltestdata.json#630: parser not implemented (M0 stub)
-urltestdata.json#631: parser not implemented (M0 stub)
-urltestdata.json#632: parser not implemented (M0 stub)
-urltestdata.json#633: parser not implemented (M0 stub)
-urltestdata.json#635: parser not implemented (M0 stub)
-urltestdata.json#636: parser not implemented (M0 stub)
-urltestdata.json#637: parser not implemented (M0 stub)
-urltestdata.json#638: parser not implemented (M0 stub)
-urltestdata.json#639: parser not implemented (M0 stub)
-urltestdata.json#640: parser not implemented (M0 stub)
-urltestdata.json#641: parser not implemented (M0 stub)
-urltestdata.json#642: parser not implemented (M0 stub)
-urltestdata.json#643: parser not implemented (M0 stub)
-urltestdata.json#644: parser not implemented (M0 stub)
-urltestdata.json#645: parser not implemented (M0 stub)
-urltestdata.json#648: parser not implemented (M0 stub)
-urltestdata.json#662: parser not implemented (M0 stub)
-urltestdata.json#663: parser not implemented (M0 stub)
-urltestdata.json#664: parser not implemented (M0 stub)
-urltestdata.json#665: parser not implemented (M0 stub)
-urltestdata.json#666: parser not implemented (M0 stub)
-urltestdata.json#667: parser not implemented (M0 stub)
-urltestdata.json#668: parser not implemented (M0 stub)
-urltestdata.json#669: parser not implemented (M0 stub)
-urltestdata.json#670: parser not implemented (M0 stub)
-urltestdata.json#671: parser not implemented (M0 stub)
-urltestdata.json#672: parser not implemented (M0 stub)
-urltestdata.json#673: parser not implemented (M0 stub)
-urltestdata.json#674: parser not implemented (M0 stub)
-urltestdata.json#675: parser not implemented (M0 stub)
-urltestdata.json#676: parser not implemented (M0 stub)
-urltestdata.json#677: parser not implemented (M0 stub)
-urltestdata.json#678: parser not implemented (M0 stub)
-urltestdata.json#679: parser not implemented (M0 stub)
-urltestdata.json#680: parser not implemented (M0 stub)
-urltestdata.json#681: parser not implemented (M0 stub)
-urltestdata.json#682: parser not implemented (M0 stub)
-urltestdata.json#683: parser not implemented (M0 stub)
-urltestdata.json#684: parser not implemented (M0 stub)
-urltestdata.json#685: parser not implemented (M0 stub)
-urltestdata.json#686: parser not implemented (M0 stub)
-urltestdata.json#687: parser not implemented (M0 stub)
-urltestdata.json#688: parser not implemented (M0 stub)
-urltestdata.json#689: parser not implemented (M0 stub)
-urltestdata.json#690: parser not implemented (M0 stub)
-urltestdata.json#691: parser not implemented (M0 stub)
-urltestdata.json#692: parser not implemented (M0 stub)
-urltestdata.json#693: parser not implemented (M0 stub)
-urltestdata.json#694: parser not implemented (M0 stub)
-urltestdata.json#695: parser not implemented (M0 stub)
-urltestdata.json#696: parser not implemented (M0 stub)
-urltestdata.json#697: parser not implemented (M0 stub)
-urltestdata.json#698: parser not implemented (M0 stub)
-urltestdata.json#699: parser not implemented (M0 stub)
-urltestdata.json#700: parser not implemented (M0 stub)
-urltestdata.json#701: parser not implemented (M0 stub)
-urltestdata.json#703: parser not implemented (M0 stub)
-urltestdata.json#704: parser not implemented (M0 stub)
-urltestdata.json#705: parser not implemented (M0 stub)
-urltestdata.json#706: parser not implemented (M0 stub)
-urltestdata.json#707: parser not implemented (M0 stub)
-urltestdata.json#708: parser not implemented (M0 stub)
-urltestdata.json#709: parser not implemented (M0 stub)
-urltestdata.json#710: parser not implemented (M0 stub)
-urltestdata.json#711: parser not implemented (M0 stub)
-urltestdata.json#712: parser not implemented (M0 stub)
-urltestdata.json#713: parser not implemented (M0 stub)
-urltestdata.json#714: parser not implemented (M0 stub)
-urltestdata.json#715: parser not implemented (M0 stub)
-urltestdata.json#716: parser not implemented (M0 stub)
-urltestdata.json#718: parser not implemented (M0 stub)
-urltestdata.json#719: parser not implemented (M0 stub)
-urltestdata.json#720: parser not implemented (M0 stub)
-urltestdata.json#721: parser not implemented (M0 stub)
-urltestdata.json#722: parser not implemented (M0 stub)
-urltestdata.json#723: parser not implemented (M0 stub)
-urltestdata.json#724: parser not implemented (M0 stub)
-urltestdata.json#725: parser not implemented (M0 stub)
-urltestdata.json#726: parser not implemented (M0 stub)
-urltestdata.json#727: parser not implemented (M0 stub)
-urltestdata.json#728: parser not implemented (M0 stub)
-urltestdata.json#734: parser not implemented (M0 stub)
-urltestdata.json#735: parser not implemented (M0 stub)
-urltestdata.json#736: parser not implemented (M0 stub)
-urltestdata.json#737: parser not implemented (M0 stub)
-urltestdata.json#738: parser not implemented (M0 stub)
-urltestdata.json#739: parser not implemented (M0 stub)
-urltestdata.json#740: parser not implemented (M0 stub)
-urltestdata.json#741: parser not implemented (M0 stub)
-urltestdata.json#742: parser not implemented (M0 stub)
-urltestdata.json#743: parser not implemented (M0 stub)
-urltestdata.json#744: parser not implemented (M0 stub)
-urltestdata.json#745: parser not implemented (M0 stub)
-urltestdata.json#746: parser not implemented (M0 stub)
-urltestdata.json#749: parser not implemented (M0 stub)
-urltestdata.json#750: parser not implemented (M0 stub)
-urltestdata.json#751: parser not implemented (M0 stub)
-urltestdata.json#752: parser not implemented (M0 stub)
-urltestdata.json#753: parser not implemented (M0 stub)
-urltestdata.json#754: parser not implemented (M0 stub)
-urltestdata.json#755: parser not implemented (M0 stub)
-urltestdata.json#756: parser not implemented (M0 stub)
-urltestdata.json#757: parser not implemented (M0 stub)
-urltestdata.json#758: parser not implemented (M0 stub)
-urltestdata.json#759: parser not implemented (M0 stub)
-urltestdata.json#760: parser not implemented (M0 stub)
-urltestdata.json#761: parser not implemented (M0 stub)
-urltestdata.json#762: parser not implemented (M0 stub)
-urltestdata.json#763: parser not implemented (M0 stub)
-urltestdata.json#764: parser not implemented (M0 stub)
-urltestdata.json#765: parser not implemented (M0 stub)
-urltestdata.json#766: parser not implemented (M0 stub)
-urltestdata.json#767: parser not implemented (M0 stub)
-urltestdata.json#768: parser not implemented (M0 stub)
-urltestdata.json#769: parser not implemented (M0 stub)
-urltestdata.json#770: parser not implemented (M0 stub)
-urltestdata.json#798: parser not implemented (M0 stub)
-urltestdata.json#804: parser not implemented (M0 stub)
-urltestdata.json#805: parser not implemented (M0 stub)
-urltestdata.json#806: parser not implemented (M0 stub)
-urltestdata.json#808: parser not implemented (M0 stub)
-urltestdata.json#809: parser not implemented (M0 stub)
-urltestdata.json#810: parser not implemented (M0 stub)
-urltestdata.json#811: parser not implemented (M0 stub)
-urltestdata.json#812: parser not implemented (M0 stub)
-urltestdata.json#813: parser not implemented (M0 stub)
-urltestdata.json#814: parser not implemented (M0 stub)
-urltestdata.json#815: parser not implemented (M0 stub)
-urltestdata.json#816: parser not implemented (M0 stub)
-urltestdata.json#817: parser not implemented (M0 stub)
-urltestdata.json#818: parser not implemented (M0 stub)
-urltestdata.json#820: parser not implemented (M0 stub)
-urltestdata.json#821: parser not implemented (M0 stub)
-urltestdata.json#824: parser not implemented (M0 stub)
-urltestdata.json#825: parser not implemented (M0 stub)
-urltestdata.json#826: parser not implemented (M0 stub)
-urltestdata.json#827: parser not implemented (M0 stub)
-urltestdata.json#828: parser not implemented (M0 stub)
-urltestdata.json#829: parser not implemented (M0 stub)
-urltestdata.json#830: parser not implemented (M0 stub)
-urltestdata.json#834: parser not implemented (M0 stub)
-urltestdata.json#835: parser not implemented (M0 stub)
-urltestdata.json#836: parser not implemented (M0 stub)
-urltestdata.json#840: parser not implemented (M0 stub)
-urltestdata.json#841: parser not implemented (M0 stub)
-urltestdata.json#842: parser not implemented (M0 stub)
-urltestdata.json#846: parser not implemented (M0 stub)
-urltestdata.json#847: parser not implemented (M0 stub)
-urltestdata.json#848: parser not implemented (M0 stub)
-urltestdata.json#852: parser not implemented (M0 stub)
-urltestdata.json#853: parser not implemented (M0 stub)
-urltestdata.json#854: parser not implemented (M0 stub)
-urltestdata.json#858: parser not implemented (M0 stub)
-urltestdata.json#859: parser not implemented (M0 stub)
-urltestdata.json#860: parser not implemented (M0 stub)
-urltestdata.json#864: parser not implemented (M0 stub)
-urltestdata.json#865: parser not implemented (M0 stub)
-urltestdata.json#866: parser not implemented (M0 stub)
-urltestdata.json#870: parser not implemented (M0 stub)
-urltestdata.json#871: parser not implemented (M0 stub)
-urltestdata.json#872: parser not implemented (M0 stub)
-urltestdata.json#873: parser not implemented (M0 stub)
-urltestdata.json#874: parser not implemented (M0 stub)
-urltestdata.json#875: parser not implemented (M0 stub)
-urltestdata.json#876: parser not implemented (M0 stub)
-urltestdata.json#877: parser not implemented (M0 stub)
-urltestdata.json#878: parser not implemented (M0 stub)
-urltestdata.json#879: parser not implemented (M0 stub)
-urltestdata.json#880: parser not implemented (M0 stub)
-urltestdata.json#881: parser not implemented (M0 stub)
-urltestdata.json#882: parser not implemented (M0 stub)
-urltestdata.json#883: parser not implemented (M0 stub)
-urltestdata.json#884: parser not implemented (M0 stub)
-urltestdata.json#885: parser not implemented (M0 stub)
-urltestdata.json#886: parser not implemented (M0 stub)
-urltestdata.json#887: parser not implemented (M0 stub)
-urltestdata.json#888: parser not implemented (M0 stub)
-urltestdata.json#889: parser not implemented (M0 stub)
-urltestdata.json#890: parser not implemented (M0 stub)
-urltestdata.json#891: parser not implemented (M0 stub)
-urltestdata.json#892: parser not implemented (M0 stub)
-urltestdata.json#893: parser not implemented (M0 stub)
-urltestdata.json#894: parser not implemented (M0 stub)
-urltestdata.json#895: parser not implemented (M0 stub)
-urltestdata.json#896: parser not implemented (M0 stub)
-urltestdata.json#897: parser not implemented (M0 stub)
-urltestdata.json#898: parser not implemented (M0 stub)
-urltestdata.json#899: parser not implemented (M0 stub)
-urltestdata.json#900: parser not implemented (M0 stub)
-urltestdata.json#902: parser not implemented (M0 stub)
-urltestdata.json#903: parser not implemented (M0 stub)
-urltestdata.json#904: parser not implemented (M0 stub)
-urltestdata.json#905: parser not implemented (M0 stub)
-urltestdata.json#906: parser not implemented (M0 stub)
-urltestdata.json#907: parser not implemented (M0 stub)
-urltestdata.json#908: parser not implemented (M0 stub)
-urltestdata.json#909: parser not implemented (M0 stub)
-urltestdata.json#910: parser not implemented (M0 stub)
-urltestdata.json#911: parser not implemented (M0 stub)
-urltestdata.json#912: parser not implemented (M0 stub)
-urltestdata.json#913: parser not implemented (M0 stub)
-urltestdata.json#914: parser not implemented (M0 stub)
-toascii.json#0: ToASCII not implemented (M0 stub)
-toascii.json#1: ToASCII not implemented (M0 stub)
-toascii.json#2: ToASCII not implemented (M0 stub)
-toascii.json#3: ToASCII not implemented (M0 stub)
-toascii.json#4: ToASCII not implemented (M0 stub)
-toascii.json#5: ToASCII not implemented (M0 stub)
-toascii.json#6: ToASCII not implemented (M0 stub)
-toascii.json#7: ToASCII not implemented (M0 stub)
-toascii.json#8: ToASCII not implemented (M0 stub)
-toascii.json#9: ToASCII not implemented (M0 stub)
-toascii.json#10: ToASCII not implemented (M0 stub)
-toascii.json#11: ToASCII not implemented (M0 stub)
-toascii.json#12: ToASCII not implemented (M0 stub)
-toascii.json#14: ToASCII not implemented (M0 stub)
-toascii.json#16: ToASCII not implemented (M0 stub)
-toascii.json#17: ToASCII not implemented (M0 stub)
-toascii.json#18: ToASCII not implemented (M0 stub)
-toascii.json#19: ToASCII not implemented (M0 stub)
-toascii.json#21: ToASCII not implemented (M0 stub)
-toascii.json#23: ToASCII not implemented (M0 stub)
-toascii.json#24: ToASCII not implemented (M0 stub)
-toascii.json#25: ToASCII not implemented (M0 stub)
-toascii.json#27: ToASCII not implemented (M0 stub)
-toascii.json#28: ToASCII not implemented (M0 stub)
-toascii.json#29: ToASCII not implemented (M0 stub)
-toascii.json#30: ToASCII not implemented (M0 stub)
-toascii.json#31: ToASCII not implemented (M0 stub)
-toascii.json#32: ToASCII not implemented (M0 stub)
-toascii.json#33: ToASCII not implemented (M0 stub)
-toascii.json#34: ToASCII not implemented (M0 stub)
-toascii.json#35: ToASCII not implemented (M0 stub)
-toascii.json#36: ToASCII not implemented (M0 stub)
-toascii.json#37: ToASCII not implemented (M0 stub)
-toascii.json#38: ToASCII not implemented (M0 stub)
-toascii.json#39: ToASCII not implemented (M0 stub)
-toascii.json#40: ToASCII not implemented (M0 stub)
-toascii.json#41: ToASCII not implemented (M0 stub)
-toascii.json#42: ToASCII not implemented (M0 stub)
-toascii.json#43: ToASCII not implemented (M0 stub)
-toascii.json#44: ToASCII not implemented (M0 stub)
-toascii.json#45: ToASCII not implemented (M0 stub)
-toascii.json#46: ToASCII not implemented (M0 stub)
-toascii.json#47: ToASCII not implemented (M0 stub)
-toascii.json#48: ToASCII not implemented (M0 stub)
-toascii.json#49: ToASCII not implemented (M0 stub)
-toascii.json#50: ToASCII not implemented (M0 stub)
-toascii.json#51: ToASCII not implemented (M0 stub)
-toascii.json#53: ToASCII not implemented (M0 stub)
-toascii.json#59: ToASCII not implemented (M0 stub)
-toascii.json#60: ToASCII not implemented (M0 stub)
-toascii.json#61: ToASCII not implemented (M0 stub)
-toascii.json#65: ToASCII not implemented (M0 stub)
-toascii.json#67: ToASCII not implemented (M0 stub)
-toascii.json#71: ToASCII not implemented (M0 stub)
-toascii.json#72: ToASCII not implemented (M0 stub)
-toascii.json#74: ToASCII not implemented (M0 stub)
-toascii.json#75: ToASCII not implemented (M0 stub)
-toascii.json#76: ToASCII not implemented (M0 stub)
-toascii.json#77: ToASCII not implemented (M0 stub)
-toascii.json#78: ToASCII not implemented (M0 stub)
-toascii.json#79: ToASCII not implemented (M0 stub)
-toascii.json#80: ToASCII not implemented (M0 stub)
-toascii.json#81: ToASCII not implemented (M0 stub)
-toascii.json#82: ToASCII not implemented (M0 stub)
-toascii.json#83: ToASCII not implemented (M0 stub)
-toascii.json#84: ToASCII not implemented (M0 stub)
-toascii.json#85: ToASCII not implemented (M0 stub)
-toascii.json#86: ToASCII not implemented (M0 stub)
+# Regenerated 2026-12-04 after the M2 basic URL parser landed (commit 82352f4).
+# The list only ever shrinks as M3 (IDNA ToASCII) and later milestones land.
+urltestdata.json#0: expected parse, got failure (error: invalid-host)
+urltestdata.json#1: href: got "http://user:pass@foo:21/foo/bar//bar;par?b#c", want "http://user:pass@foo:21/bar;par?b#c"; pathname: got "/foo/bar//bar;par", want "/bar;par"
+urltestdata.json#2: href: got "https://test@test", want "https://test@test/"; pathname: got "", want "/"
+urltestdata.json#3: expected parse, got failure (error: forbidden-host-code-point)
+urltestdata.json#4: href: got "non-special:/x", want "non-special://test@test/x"
+urltestdata.json#5: expected parse, got failure (error: forbidden-host-code-point)
+urltestdata.json#6: href: got "http://foo.com/foo/bar", want "http://example.org/foo/foo.com"; origin: got "http://foo.com", want "http://example.org"; host: got "foo.com", want "example.org"; hostname: got "foo.com", want "example.org"; pathname: got "/foo/bar", want "/foo/foo.com"
+urltestdata.json#7: expected parse, got failure (error: invalid-host)
+urltestdata.json#8: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#9: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#10: href: got "http://f:21/foo/bar// b ?%20d%20#%20e", want "http://f:21/%20b%20?%20d%20#%20e"; pathname: got "/foo/bar// b ", want "/%20b%20"
+urltestdata.json#12: href: got "http://f/foo/bar//c", want "http://f/c"; pathname: got "/foo/bar//c", want "/c"
+urltestdata.json#13: href: got "http://f:0/foo/bar//c", want "http://f:0/c"; pathname: got "/foo/bar//c", want "/c"
+urltestdata.json#14: href: got "http://f:0/foo/bar//c", want "http://f:0/c"; pathname: got "/foo/bar//c", want "/c"
+urltestdata.json#15: href: got "http://f/foo/bar//c", want "http://f/c"; pathname: got "/foo/bar//c", want "/c"
+urltestdata.json#18: expected parse, got failure (error: invalid-port)
+urltestdata.json#25: expected parse, got failure (error: empty-host)
+urltestdata.json#26: expected parse, got failure (error: empty-host)
+urltestdata.json#27: expected parse, got failure (error: invalid-host)
+urltestdata.json#28: expected parse, got failure (error: invalid-host)
+urltestdata.json#29: expected parse, got failure (error: empty-host)
+urltestdata.json#30: expected parse, got failure (error: empty-host)
+urltestdata.json#31: expected parse, got failure (error: invalid-host)
+urltestdata.json#32: hash: got "#", want ""
+urltestdata.json#36: search: got "?", want ""
+urltestdata.json#37: expected parse, got failure (error: empty-host)
+urltestdata.json#38: expected parse, got failure (error: invalid-host)
+urltestdata.json#39: expected parse, got failure (error: invalid-host)
+urltestdata.json#40: href: got "http://x/foo/bar", want "http://example.org/x"; origin: got "http://x", want "http://example.org"; host: got "x", want "example.org"; hostname: got "x", want "example.org"; pathname: got "/foo/bar", want "/x"
+urltestdata.json#41: href: got "http://example.org/foo/bar//x/hello", want "http://x/hello"; origin: got "http://example.org", want "http://x"; host: got "example.org", want "x"; hostname: got "example.org", want "x"; pathname: got "/foo/bar//x/hello", want "/hello"
+urltestdata.json#42: expected parse, got failure (error: invalid-host)
+urltestdata.json#43: expected parse, got failure (error: invalid-host)
+urltestdata.json#44: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#45: href: got "http://a:b@c:29/foo/bar//d", want "http://a:b@c:29/d"; pathname: got "/foo/bar//d", want "/d"
+urltestdata.json#46: expected parse, got failure (error: invalid-host)
+urltestdata.json#47: href: got "http://%C3%A9@example.com", want "http://%C3%A9@example.com/"; pathname: got "", want "/"
+urltestdata.json#48: expected parse, got failure (error: forbidden-host-code-point)
+urltestdata.json#49: href: got "http://&a:foo(b%5Dc@d:2/foo/bar//", want "http://&a:foo(b%5Dc@d:2/"; pathname: got "/foo/bar//", want "/"
+urltestdata.json#50: expected parse, got failure (error: forbidden-host-code-point)
+urltestdata.json#51: href: got "http://foo.com:b@d/foo/bar//", want "http://foo.com:b@d/"; pathname: got "/foo/bar//", want "/"
+urltestdata.json#52: href: got "http://foo.com/foo/bar///@", want "http://foo.com//@"; pathname: got "/foo/bar///@", want "//@"
+urltestdata.json#53: href: got "http://example.org/foo/bar//foo.com/", want "http://foo.com/"; origin: got "http://example.org", want "http://foo.com"; host: got "example.org", want "foo.com"; hostname: got "example.org", want "foo.com"; pathname: got "/foo/bar//foo.com/", want "/"
+urltestdata.json#54: href: got "http://example.org/foo/bar//a/b:c/d@foo.com/", want "http://a/b:c/d@foo.com/"; origin: got "http://example.org", want "http://a"; host: got "example.org", want "a"; hostname: got "example.org", want "a"; pathname: got "/foo/bar//a/b:c/d@foo.com/", want "/b:c/d@foo.com/"
+urltestdata.json#57: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#58: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#59: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#60: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#61: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#62: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#63: href: got "http://foo/foo/bar//bar", want "http://foo/bar"; pathname: got "/foo/bar//bar", want "/bar"
+urltestdata.json#64: href: got "http://foo/foo/bar//path;a??e#f#g", want "http://foo/path;a??e#f#g"; pathname: got "/foo/bar//path;a", want "/path;a"
+urltestdata.json#65: href: got "http://foo/foo/bar//abcd?efgh?ijkl", want "http://foo/abcd?efgh?ijkl"; pathname: got "/foo/bar//abcd", want "/abcd"
+urltestdata.json#66: href: got "http://foo/foo/bar//abcd#foo?bar", want "http://foo/abcd#foo?bar"; pathname: got "/foo/bar//abcd", want "/abcd"
+urltestdata.json#67: expected parse, got failure (error: invalid-host)
+urltestdata.json#68: expected parse, got failure (error: invalid-host)
+urltestdata.json#73: href: got "http://[2001::1]/foo/bar", want "http://[2001::1]/"; pathname: got "/foo/bar", want "/"
+urltestdata.json#74: href: got "http://[::7f00:1]/foo/bar", want "http://[::7f00:1]/"; pathname: got "/foo/bar", want "/"
+urltestdata.json#76: href: got "http://[::d01:4403]/foo/bar", want "http://[::d01:4403]/"; pathname: got "/foo/bar", want "/"
+urltestdata.json#77: expected parse, got failure (error: invalid-host)
+urltestdata.json#78: href: got "http://example.com/foo/bar//", want "http://example.org/example.com/"; origin: got "http://example.com", want "http://example.org"; host: got "example.com", want "example.org"; hostname: got "example.com", want "example.org"; pathname: got "/foo/bar//", want "/example.com/"
+urltestdata.json#79: expected parse, got failure (error: empty-host)
+urltestdata.json#80: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#81: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#82: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#83: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#84: expected failure but parsed: file:////example:1/
+urltestdata.json#85: expected failure but parsed: file:////example:test/
+urltestdata.json#86: expected failure but parsed: file:////example%/
+urltestdata.json#87: expected failure but parsed: file:////[example]/
+urltestdata.json#88: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#89: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#90: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#91: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#92: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#93: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#94: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#95: href: got "http://example.com/foo/bar//", want "http://example.org/foo/example.com/"; origin: got "http://example.com", want "http://example.org"; host: got "example.com", want "example.org"; hostname: got "example.com", want "example.org"; pathname: got "/foo/bar//", want "/foo/example.com/"
+urltestdata.json#96: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#97: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#98: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#99: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#100: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#101: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#102: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#103: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#104: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#105: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#106: href: got "http://a/foo/bar//b/c", want "http://example.org/a/b/c"; origin: got "http://a", want "http://example.org"; host: got "a", want "example.org"; hostname: got "a", want "example.org"; pathname: got "/foo/bar//b/c", want "/a/b/c"
+urltestdata.json#107: href: got "http://a/foo/bar// /c", want "http://example.org/a/%20/c"; origin: got "http://a", want "http://example.org"; host: got "a", want "example.org"; hostname: got "a", want "example.org"; pathname: got "/foo/bar// /c", want "/a/%20/c"
+urltestdata.json#108: expected parse, got failure (error: invalid-host)
+urltestdata.json#109: href: got "http://a/foo/bar//%2f/c", want "http://example.org/a/%2f/c"; origin: got "http://a", want "http://example.org"; host: got "a", want "example.org"; hostname: got "a", want "example.org"; pathname: got "/foo/bar//%2f/c", want "/a/%2f/c"
+urltestdata.json#111: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#112: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#113: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#114: href: got "file://///tmp/mock/path/c:/foo/bar.html", want "file:///c:/foo/bar.html"; pathname: got "///tmp/mock/path/c:/foo/bar.html", want "/c:/foo/bar.html"
+urltestdata.json#115: href: got "file://///tmp/mock/path/c|////foo/bar.html", want "file:///c:////foo/bar.html"; pathname: got "///tmp/mock/path/c|////foo/bar.html", want "/c:////foo/bar.html"
+urltestdata.json#116: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#117: expected parse, got failure (error: invalid-host)
+urltestdata.json#118: expected parse, got failure (error: invalid-host)
+urltestdata.json#119: href: got "file://server///tmp/mock/path//file", want "file://server/file"; pathname: got "///tmp/mock/path//file", want "/file"
+urltestdata.json#120: href: got "file://///tmp/mock/path//server/file", want "file://server/file"; host: got "", want "server"; hostname: got "", want "server"; pathname: got "///tmp/mock/path//server/file", want "/file"
+urltestdata.json#121: href: got "file://///tmp/mock/path//server/file", want "file://server/file"; host: got "", want "server"; hostname: got "", want "server"; pathname: got "///tmp/mock/path//server/file", want "/file"
+urltestdata.json#122: href: got "file://///tmp/mock/path////foo/bar.txt", want "file:///foo/bar.txt"; pathname: got "///tmp/mock/path////foo/bar.txt", want "/foo/bar.txt"
+urltestdata.json#123: href: got "file://///tmp/mock/path////home/me", want "file:///home/me"; pathname: got "///tmp/mock/path////home/me", want "/home/me"
+urltestdata.json#124: expected parse, got failure (error: empty-host)
+urltestdata.json#125: href: got "file://///tmp/mock/path//", want "file:///"; pathname: got "///tmp/mock/path//", want "/"
+urltestdata.json#126: href: got "file://///tmp/mock/path//test", want "file:///test"; pathname: got "///tmp/mock/path//test", want "/test"
+urltestdata.json#127: href: got "file://///tmp/mock/path///test", want "file://test/"; host: got "", want "test"; hostname: got "", want "test"; pathname: got "///tmp/mock/path///test", want "/"
+urltestdata.json#128: href: got "file://///tmp/mock/path///localhost", want "file:///"; pathname: got "///tmp/mock/path///localhost", want "/"
+urltestdata.json#129: href: got "file://///tmp/mock/path///localhost/", want "file:///"; pathname: got "///tmp/mock/path///localhost/", want "/"
+urltestdata.json#130: href: got "file://///tmp/mock/path///localhost/test", want "file:///test"; pathname: got "///tmp/mock/path///localhost/test", want "/test"
+urltestdata.json#131: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#132: href: got "file://///tmp/mock/path/test", want "file:///tmp/mock/test"; pathname: got "///tmp/mock/path/test", want "/tmp/mock/test"
+urltestdata.json#133: href: got "file://///w|m", want "file:///w|m"; pathname: got "///w|m", want "/w|m"
+urltestdata.json#134: href: got "file://///w||m", want "file:///w||m"; pathname: got "///w||m", want "/w||m"
+urltestdata.json#135: href: got "file://///w|/m", want "file:///w:/m"; pathname: got "///w|/m", want "/w:/m"
+urltestdata.json#136: href: got "file://C|/m/", want "file:///C:/m/"; pathname: got "C|/m/", want "/C:/m/"
+urltestdata.json#137: href: got "file://C||/m/", want "file:///C||/m/"; pathname: got "C||/m/", want "/C||/m/"
+urltestdata.json#140: href: got "http://example.com/foo/.", want "http://example.com/foo/"; pathname: got "/foo/.", want "/foo/"
+urltestdata.json#142: href: got "http://example.com/foo/bar/..", want "http://example.com/foo/"; pathname: got "/foo/bar/..", want "/foo/"
+urltestdata.json#143: href: got "http://example.com/foo/bar/", want "http://example.com/foo/"; pathname: got "/foo/bar/", want "/foo/"
+urltestdata.json#145: href: got "http://example.com/foo/bar/ton", want "http://example.com/foo/ton"; pathname: got "/foo/bar/ton", want "/foo/ton"
+urltestdata.json#146: href: got "http://example.com/foo/bar/ton/a", want "http://example.com/a"; pathname: got "/foo/bar/ton/a", want "/a"
+urltestdata.json#147: href: got "http://example.com/foo/..", want "http://example.com/"; pathname: got "/foo/..", want "/"
+urltestdata.json#148: href: got "http://example.com/foo/ton", want "http://example.com/ton"; pathname: got "/foo/ton", want "/ton"
+urltestdata.json#149: href: got "http://example.com/foo/%2e", want "http://example.com/foo/"; pathname: got "/foo/%2e", want "/foo/"
+urltestdata.json#151: href: got "http://example.com/foo/%2e./%2e%2e/.%2e/%2e.bar", want "http://example.com/%2e.bar"; pathname: got "/foo/%2e./%2e%2e/.%2e/%2e.bar", want "/%2e.bar"
+urltestdata.json#152: href: got "http://example.com////..", want "http://example.com//"; pathname: got "////..", want "//"
+urltestdata.json#153: href: got "http://example.com/foo/bar//..", want "http://example.com/foo/"; pathname: got "/foo/bar//..", want "/foo/"
+urltestdata.json#154: href: got "http://example.com/foo/bar//..", want "http://example.com/foo/bar/"; pathname: got "/foo/bar//..", want "/foo/bar/"
+urltestdata.json#160: href: got "http://example.com/foo%2Â©zbar", want "http://example.com/foo%2%C3%82%C2%A9zbar"; pathname: got "/foo%2Â©zbar", want "/foo%2%C3%82%C2%A9zbar"
+urltestdata.json#162: href: got "http://example.com/foo\t%91", want "http://example.com/foo%C2%91%91"; pathname: got "/foo\t%91", want "/foo%C2%91%91"
+urltestdata.json#166: href: got "http://example.com/foo\tbar", want "http://example.com/foobar"; pathname: got "/foo\tbar", want "/foobar"
+urltestdata.json#170: href: got "http://example.com/你好你好", want "http://example.com/%E4%BD%A0%E5%A5%BD%E4%BD%A0%E5%A5%BD"; pathname: got "/你好你好", want "/%E4%BD%A0%E5%A5%BD%E4%BD%A0%E5%A5%BD"
+urltestdata.json#171: href: got "http://example.com/‥/foo", want "http://example.com/%E2%80%A5/foo"; pathname: got "/‥/foo", want "/%E2%80%A5/foo"
+urltestdata.json#172: href: got "http://example.com/﻿/foo", want "http://example.com/%EF%BB%BF/foo"; pathname: got "/﻿/foo", want "/%EF%BB%BF/foo"
+urltestdata.json#173: href: got "http://example.com/‮/foo/‭/bar", want "http://example.com/%E2%80%AE/foo/%E2%80%AD/bar"; pathname: got "/‮/foo/‭/bar", want "/%E2%80%AE/foo/%E2%80%AD/bar"
+urltestdata.json#174: hash: got "#", want ""
+urltestdata.json#177: href: got "http://www.google.com", want "http://www.google.com/"; pathname: got "", want "/"
+urltestdata.json#178: href: got "http://192.168.0.1", want "http://192.168.0.1/"; pathname: got "", want "/"
+urltestdata.json#180: href: got "http://www/foo/%2E/html", want "http://www/foo/html"; pathname: got "/foo/%2E/html", want "/foo/html"
+urltestdata.json#183: href: got "http:///www.google.com/foo", want "http://www.google.com/foo"; origin: got "http://", want "http://www.google.com"; host: got "", want "www.google.com"; hostname: got "", want "www.google.com"; pathname: got "/www.google.com/foo", want "/foo"
+urltestdata.json#186: href: got "httpa:/", want "httpa://foo:80/"
+urltestdata.json#187: expected failure but parsed: http://foo:-80/
+urltestdata.json#192: href: got "gopher:/", want "gopher://foo:70/"
+urltestdata.json#193: href: got "gopher:/", want "gopher://foo:443/"
+urltestdata.json#225: href: got "https://example.com/aaa/bbb/%2e%2e?query", want "https://example.com/aaa/?query"; pathname: got "/aaa/bbb/%2e%2e", want "/aaa/"
+urltestdata.json#226: href: got "http://www.example.com", want "http://www.example.com/"; pathname: got "", want "/"
+urltestdata.json#227: href: got "http://www.example.com", want "http://www.example.com/"; pathname: got "", want "/"
+urltestdata.json#228: href: got "http://www.example.com", want "http://www.example.com/"; pathname: got "", want "/"
+urltestdata.json#229: href: got "http://a:b@www.example.com", want "http://a:b@www.example.com/"; pathname: got "", want "/"
+urltestdata.json#230: href: got "http://a:b@www.example.com", want "http://a:b@www.example.com/"; pathname: got "", want "/"
+urltestdata.json#231: href: got "http://a:b@www.example.com", want "http://a:b@www.example.com/"; pathname: got "", want "/"
+urltestdata.json#232: href: got "http://pple.com", want "http://pple.com/"; pathname: got "", want "/"
+urltestdata.json#233: expected parse, got failure (error: forbidden-host-code-point)
+urltestdata.json#234: expected parse, got failure (error: forbidden-host-code-point)
+urltestdata.json#235: expected parse, got failure (error: forbidden-host-code-point)
+urltestdata.json#246: href: got "http://a@www.example.com", want "http://a@www.example.com/"; pathname: got "", want "/"
+urltestdata.json#247: href: got "http://a@www.example.com", want "http://a@www.example.com/"; pathname: got "", want "/"
+urltestdata.json#248: href: got "http://a@www.example.com", want "http://a@www.example.com/"; pathname: got "", want "/"
+urltestdata.json#249: href: got "http://www.@pple.com", want "http://www.@pple.com/"; pathname: got "", want "/"
+urltestdata.json#253: expected parse, got failure (error: forbidden-host-code-point)
+urltestdata.json#254: expected parse, got failure (error: empty-host)
+urltestdata.json#255: href: got "http://test.txt/test", want "http://www.example.com/test.txt"; origin: got "http://test.txt", want "http://www.example.com"; host: got "test.txt", want "www.example.com"; hostname: got "test.txt", want "www.example.com"; pathname: got "/test", want "/test.txt"
+urltestdata.json#256: href: got "http:///test", want "http://www.example.com/"; origin: got "http://", want "http://www.example.com"; host: got "", want "www.example.com"; hostname: got "", want "www.example.com"; pathname: got "/test", want "/"
+urltestdata.json#257: expected parse, got failure (error: invalid-host)
+urltestdata.json#258: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#259: href: got "http:///test//test.txt", want "http://www.example.com/test.txt"; origin: got "http://", want "http://www.example.com"; host: got "", want "www.example.com"; hostname: got "", want "www.example.com"; pathname: got "/test//test.txt", want "/test.txt"
+urltestdata.json#260: expected parse, got failure (error: invalid-host)
+urltestdata.json#261: expected parse, got failure (error: invalid-host)
+urltestdata.json#262: expected parse, got failure (error: invalid-host)
+urltestdata.json#263: expected parse, got failure (error: invalid-host)
+urltestdata.json#264: href: got "http://www.example2.com/test", want "http://www.example2.com/"; pathname: got "/test", want "/"
+urltestdata.json#265: href: got "http://www.example2.com/test", want "http://www.example2.com/"; pathname: got "/test", want "/"
+urltestdata.json#266: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#267: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#268: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#269: href: got "file://.", want "file:///"; pathname: got ".", want "/"
+urltestdata.json#270: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#274: href: got "javascript:alert(\t 1 \n\r)", want "javascript:alert( 1 )"; pathname: got "alert(\t 1 \n\r)", want "alert( 1 )"
+urltestdata.json#275: href: got "javascript:alert(\" \u{01} β \")", want "javascript:alert(\" %01 %CE%B2 \")"; pathname: got "alert(\" \u{01} β \")", want "alert(\" %01 %CE%B2 \")"
+urltestdata.json#276: href: got "http:////////user:@google.com:99?foo", want "http://user@google.com:99/?foo"; origin: got "http://", want "http://google.com:99"; username: got "", want "user"; host: got "", want "google.com:99"; hostname: got "", want "google.com"; port: got "", want "99"; pathname: got "//////user:@google.com:99", want "/"
+urltestdata.json#277: href: got "http://ExAmPlE.CoM/", want "http://example.com/"; origin: got "http://ExAmPlE.CoM", want "http://example.com"; host: got "ExAmPlE.CoM", want "example.com"; hostname: got "ExAmPlE.CoM", want "example.com"
+urltestdata.json#281: expected failure but parsed: http://[::]/
+urltestdata.json#283: expected parse, got failure (error: invalid-host)
+urltestdata.json#285: expected failure but parsed: :http://example.com/
+urltestdata.json#286: expected parse, got failure (error: invalid-host)
+urltestdata.json#287: href: got "http://example.com/\u{7F}", want "http://example.com/%7F"; pathname: got "/\u{7F}", want "/%7F"
+urltestdata.json#289: href: got "non-special:opaque  ?hi", want "non-special:opaque %20?hi"; pathname: got "opaque  ", want "opaque %20"
+urltestdata.json#290: href: got "non-special:opaque  #hi", want "non-special:opaque %20#hi"; pathname: got "opaque  ", want "opaque %20"
+urltestdata.json#293: href: got "non-special:opaque \t\t  \t#hi", want "non-special:opaque  %20#hi"; pathname: got "opaque \t\t  \t", want "opaque  %20"
+urltestdata.json#294: href: got "non-special:opaque \t\t  #hi", want "non-special:opaque  %20#hi"; pathname: got "opaque \t\t  ", want "opaque  %20"
+urltestdata.json#295: href: got "non-special:opaque\t\t  \r #hi", want "non-special:opaque  %20#hi"; pathname: got "opaque\t\t  \r ", want "opaque  %20"
+urltestdata.json#296: expected parse, got failure (error: invalid-host)
+urltestdata.json#301: href: got "https://x/�?%EF%BF%BD#%EF%BF%BD", want "https://x/%EF%BF%BD?%EF%BF%BD#%EF%BF%BD"; pathname: got "/�", want "/%EF%BF%BD"
+urltestdata.json#302: href: got "http://a.b.c.xn--pokxncvks", want "http://a.b.c.xn--pokxncvks/"; pathname: got "", want "/"
+urltestdata.json#303: href: got "http://10.0.0.xn--pokxncvks", want "http://10.0.0.xn--pokxncvks/"; pathname: got "", want "/"
+urltestdata.json#304: href: got "http://a.b.c.XN--pokxncvks", want "http://a.b.c.xn--pokxncvks/"; origin: got "http://a.b.c.XN--pokxncvks", want "http://a.b.c.xn--pokxncvks"; host: got "a.b.c.XN--pokxncvks", want "a.b.c.xn--pokxncvks"; hostname: got "a.b.c.XN--pokxncvks", want "a.b.c.xn--pokxncvks"; pathname: got "", want "/"
+urltestdata.json#305: href: got "http://a.b.c.Xn--pokxncvks", want "http://a.b.c.xn--pokxncvks/"; origin: got "http://a.b.c.Xn--pokxncvks", want "http://a.b.c.xn--pokxncvks"; host: got "a.b.c.Xn--pokxncvks", want "a.b.c.xn--pokxncvks"; hostname: got "a.b.c.Xn--pokxncvks", want "a.b.c.xn--pokxncvks"; pathname: got "", want "/"
+urltestdata.json#306: href: got "http://10.0.0.XN--pokxncvks", want "http://10.0.0.xn--pokxncvks/"; origin: got "http://10.0.0.XN--pokxncvks", want "http://10.0.0.xn--pokxncvks"; host: got "10.0.0.XN--pokxncvks", want "10.0.0.xn--pokxncvks"; hostname: got "10.0.0.XN--pokxncvks", want "10.0.0.xn--pokxncvks"; pathname: got "", want "/"
+urltestdata.json#307: href: got "http://10.0.0.xN--pokxncvks", want "http://10.0.0.xn--pokxncvks/"; origin: got "http://10.0.0.xN--pokxncvks", want "http://10.0.0.xn--pokxncvks"; host: got "10.0.0.xN--pokxncvks", want "10.0.0.xn--pokxncvks"; hostname: got "10.0.0.xN--pokxncvks", want "10.0.0.xn--pokxncvks"; pathname: got "", want "/"
+urltestdata.json#308: expected parse, got failure (error: invalid-host)
+urltestdata.json#315: expected parse, got failure (error: invalid-host)
+urltestdata.json#316: expected parse, got failure (error: invalid-host)
+urltestdata.json#317: expected parse, got failure (error: invalid-host)
+urltestdata.json#321: expected parse, got failure (error: invalid-host)
+urltestdata.json#322: expected parse, got failure (error: invalid-host)
+urltestdata.json#327: expected parse, got failure (error: invalid-host)
+urltestdata.json#328: href: got "http:///", want "http://./"; origin: got "http://", want "http://."; host: got "", want "."; hostname: got "", want "."
+urltestdata.json#329: expected parse, got failure (error: invalid-host)
+urltestdata.json#330: href: got "h:", want "h://."; host: got "", want "."; hostname: got "", want "."
+urltestdata.json#344: href: got "http://foo:%F0%9F%92%A9@example.com///bar", want "http://foo:%F0%9F%92%A9@example.com/bar"; pathname: got "///bar", want "/bar"
+urltestdata.json#348: href: got "https://localhost?q=%F0%9F%94%A5", want "https://localhost/?q=%F0%9F%94%A5"; pathname: got "", want "/"
+urltestdata.json#349: href: got "https://localhost#%F0%9F%94%A5", want "https://localhost/#%F0%9F%94%A5"; pathname: got "", want "/"
+urltestdata.json#350: href: got "test:test##", want "test:test#"; hash: got "##", want ""
+urltestdata.json#351: href: got "mailto:x@x.com##x", want "mailto:x@x.com#x"; hash: got "##x", want "#x"
+urltestdata.json#352: href: got "data:,##x", want "data:,#x"; hash: got "##x", want "#x"
+urltestdata.json#353: href: got "about:blank##x", want "about:blank#x"; hash: got "##x", want "#x"
+urltestdata.json#354: href: got "about:blank##x:y", want "about:blank#x:y"; hash: got "##x:y", want "#x:y"
+urltestdata.json#355: href: got "test:test?test##", want "test:test?test#"; hash: got "##", want ""
+urltestdata.json#356: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#357: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#358: href: got "http://%60%7B%7D:%60%7B%7D@h///`{}?`{}", want "http://%60%7B%7D:%60%7B%7D@h/%60%7B%7D?`{}"; pathname: got "///`{}", want "/%60%7B%7D"
+urltestdata.json#360: href: got "notspecial:/?\'", want "notspecial://host/?\'"
+urltestdata.json#361: href: got "http://user@some/smth//path", want "http://user@example.org/some/path"; origin: got "http://some", want "http://example.org"; host: got "some", want "example.org"; hostname: got "some", want "example.org"; pathname: got "/smth//path", want "/some/path"
+urltestdata.json#363: href: got "http://user:pass@some:21/smth//path", want "http://user:pass@example.org:21/some/path"; origin: got "http://some:21", want "http://example.org:21"; host: got "some:21", want "example.org:21"; hostname: got "some", want "example.org"; pathname: got "/smth//path", want "/some/path"
+urltestdata.json#366: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#367: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#368: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#369: expected failure but parsed: sc:sd/i
+urltestdata.json#370: expected failure but parsed: sc:sd/sd/i
+urltestdata.json#371: href: got "sc:/pa/pa/i", want "sc:/i"; pathname: got "/pa/pa/i", want "/i"
+urltestdata.json#372: href: got "sc:/pa/i", want "sc://ho/i"; pathname: got "/pa/i", want "/i"
+urltestdata.json#373: href: got "sc:/pa/pa/i", want "sc:///i"; pathname: got "/pa/pa/i", want "/i"
+urltestdata.json#374: expected failure but parsed: sc:sd//i
+urltestdata.json#375: expected failure but parsed: sc:sd//i
+urltestdata.json#376: href: got "sc://i", want "sc:/i"; pathname: got "//i", want "/i"
+urltestdata.json#377: href: got "sc://i", want "sc://ho/i"; pathname: got "//i", want "/i"
+urltestdata.json#378: href: got "sc://i", want "sc:///i"; pathname: got "//i", want "/i"
+urltestdata.json#379: expected failure but parsed: sc:sd??i
+urltestdata.json#380: expected failure but parsed: sc:sd/sd??i
+urltestdata.json#381: href: got "sc:/pa/pa??i", want "sc:/pa/pa?i"; search: got "??i", want "?i"
+urltestdata.json#382: href: got "sc:/pa??i", want "sc://ho/pa?i"; search: got "??i", want "?i"
+urltestdata.json#383: href: got "sc:/pa/pa??i", want "sc:///pa/pa?i"; search: got "??i", want "?i"
+urltestdata.json#384: href: got "sc:sd##i", want "sc:sd#i"; hash: got "##i", want "#i"
+urltestdata.json#385: href: got "sc:sd/sd##i", want "sc:sd/sd#i"; hash: got "##i", want "#i"
+urltestdata.json#386: href: got "sc:/pa/pa##i", want "sc:/pa/pa#i"; hash: got "##i", want "#i"
+urltestdata.json#387: href: got "sc:/pa##i", want "sc://ho/pa#i"; hash: got "##i", want "#i"
+urltestdata.json#388: href: got "sc:/pa/pa##i", want "sc:///pa/pa#i"; hash: got "##i", want "#i"
+urltestdata.json#393: expected parse, got failure (error: invalid-host)
+urltestdata.json#394: expected parse, got failure (error: invalid-host)
+urltestdata.json#395: expected failure but parsed: sc:/
+urltestdata.json#396: expected failure but parsed: sc:t@/
+urltestdata.json#397: expected failure but parsed: sc:/
+urltestdata.json#398: expected failure but parsed: sc:/
+urltestdata.json#399: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#400: href: got "sc:/", want "sc:\\../"; pathname: got "/", want "\\../"
+urltestdata.json#404: href: got "wow:￿", want "wow:%EF%BF%BF"; pathname: got "￿", want "%EF%BF%BF"
+urltestdata.json#410: expected failure but parsed: sc:/b/
+urltestdata.json#414: expected parse, got failure (error: invalid-host)
+urltestdata.json#415: expected parse, got failure (error: invalid-host)
+urltestdata.json#416: expected parse, got failure (error: invalid-host)
+urltestdata.json#455: expected parse, got failure (error: invalid-host)
+urltestdata.json#456: expected parse, got failure (error: invalid-host)
+urltestdata.json#457: expected parse, got failure (error: invalid-host)
+urltestdata.json#505: expected parse, got failure (error: invalid-host)
+urltestdata.json#510: expected parse, got failure (error: invalid-host)
+urltestdata.json#511: expected parse, got failure (error: invalid-host)
+urltestdata.json#515: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#517: searchParams: got "?a=b&c=d", want "%3Fa=b&c=d"
+urltestdata.json#518: expected parse, got failure (error: empty-host)
+urltestdata.json#520: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#521: searchParams: got "qux", want "qux="
+urltestdata.json#522: searchParams: got "qux", want "qux="
+urltestdata.json#523: searchParams: got "qux", want "qux="
+urltestdata.json#524: searchParams: got "qux", want "qux="
+urltestdata.json#525: searchParams: got "qux", want "qux="
+urltestdata.json#526: href: got "http://1.2.3.4///", want "http://1.2.3.4/"; pathname: got "///", want "/"
+urltestdata.json#527: href: got "http://1.2.3.4///", want "http://1.2.3.4/"; pathname: got "///", want "/"
+urltestdata.json#545: href: got "https://0.0.0.0", want "https://0.0.0.0/"; pathname: got "", want "/"
+urltestdata.json#546: href: got "https://0.0.0.0", want "https://0.0.0.0/"; pathname: got "", want "/"
+urltestdata.json#547: href: got "https://0.0.0.0", want "https://0.0.0.0/"; pathname: got "", want "/"
+urltestdata.json#548: href: got "https://127.0.0.1", want "https://127.0.0.1/"; pathname: got "", want "/"
+urltestdata.json#551: href: got "file://///C%3A/", want "file:///C%3A/"; pathname: got "///C%3A/", want "/C%3A/"
+urltestdata.json#552: href: got "file://///C%7C/", want "file:///C%7C/"; pathname: got "///C%7C/", want "/C%7C/"
+urltestdata.json#553: expected failure but parsed: file:////%43%3A
+urltestdata.json#554: expected failure but parsed: file:////%43%7C
+urltestdata.json#555: expected failure but parsed: file:////%43|
+urltestdata.json#556: expected failure but parsed: file:////C%7C
+urltestdata.json#557: expected failure but parsed: file:////%43%7C/
+urltestdata.json#560: expected parse, got failure (error: invalid-host)
+urltestdata.json#561: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#562: expected parse, got failure (error: invalid-host)
+urltestdata.json#563: expected parse, got failure (error: invalid-host)
+urltestdata.json#564: expected parse, got failure (error: empty-host)
+urltestdata.json#565: expected parse, got failure (error: empty-host)
+urltestdata.json#566: expected parse, got failure (error: empty-host)
+urltestdata.json#567: expected parse, got failure (error: invalid-host)
+urltestdata.json#568: href: got "file://d///C:/a/b//..", want "file:///d:/"; host: got "d", want ""; hostname: got "d", want ""; pathname: got "///C:/a/b//..", want "/d:/"
+urltestdata.json#569: expected parse, got failure (error: invalid-host)
+urltestdata.json#570: expected parse, got failure (error: invalid-host)
+urltestdata.json#571: href: got "file://///test?test", want "file:///test?test"; pathname: got "///test", want "/test"
+urltestdata.json#572: href: got "file://///test/?test", want "file:///test?test"; pathname: got "///test/", want "/test"
+urltestdata.json#573: href: got "file://///test?x", want "file:///test?x"; pathname: got "///test", want "/test"
+urltestdata.json#574: href: got "file://///test/?x", want "file:///test?x"; pathname: got "///test/", want "/test"
+urltestdata.json#575: href: got "file://///test?test#x", want "file:///test?test#x"; pathname: got "///test", want "/test"
+urltestdata.json#576: href: got "file://///test/?test#x", want "file:///test?test#x"; pathname: got "///test/", want "/test"
+urltestdata.json#577: href: got "file://////", want "file:////"; pathname: got "////", want "//"
+urltestdata.json#578: href: got "file://////", want "file:////"; pathname: got "////", want "//"
+urltestdata.json#579: href: got "file://////?fox", want "file:////?fox"; pathname: got "////", want "//"
+urltestdata.json#580: href: got "file://////#guppy", want "file:////#guppy"; pathname: got "////", want "//"
+urltestdata.json#581: href: got "file:////spider///", want "file://spider///"; host: got "", want "spider"; hostname: got "", want "spider"; pathname: got "//spider///", want "///"
+urltestdata.json#582: href: got "file:////localhost//", want "file:////"; pathname: got "//localhost//", want "//"
+urltestdata.json#583: href: got "file://///localhost//cat", want "file:///localhost//cat"; pathname: got "///localhost//cat", want "/localhost//cat"
+urltestdata.json#584: href: got "file://////localhost//cat", want "file:////localhost//cat"; pathname: got "////localhost//cat", want "//localhost//cat"
+urltestdata.json#585: href: got "file:////localhost//a///", want "file://///"; pathname: got "//localhost//a///", want "///"
+urltestdata.json#586: href: got "file://///elephant////mouse", want "file://///mouse"; pathname: got "///elephant////mouse", want "///mouse"
+urltestdata.json#587: href: got "file:////lion////pig", want "file:///pig"; pathname: got "//lion////pig", want "/pig"
+urltestdata.json#588: href: got "file:////lion///localhost//pig", want "file:////pig"; pathname: got "//lion///localhost//pig", want "//pig"
+urltestdata.json#589: href: got "file://localhost//lion////pig", want "file:////pig"; host: got "localhost", want ""; hostname: got "localhost", want ""; pathname: got "//lion////pig", want "//pig"
+urltestdata.json#590: expected parse, got failure (error: invalid-host)
+urltestdata.json#591: href: got "file:////ape////", want "file:///"; pathname: got "//ape////", want "/"
+urltestdata.json#592: href: got "file://rooibos//tea/", want "file://tea/rooibos"; host: got "rooibos", want "tea"; hostname: got "rooibos", want "tea"; pathname: got "//tea/", want "/rooibos"
+urltestdata.json#593: href: got "file:////tea/?chai", want "file://tea/?chai"; host: got "", want "tea"; hostname: got "", want "tea"; pathname: got "//tea/", want "/"
+urltestdata.json#594: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#595: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#596: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#597: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#598: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#599: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#600: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#601: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#602: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#603: href: got "file://c///c:/baz/qux//foo/bar", want "file:///c:/foo/bar"; host: got "c", want ""; hostname: got "c", want ""; pathname: got "///c:/baz/qux//foo/bar", want "/c:/foo/bar"
+urltestdata.json#604: expected parse, got failure (error: invalid-host)
+urltestdata.json#605: href: got "file://///c:/baz/qux//c:/foo/bar", want "file:///c:/foo/bar"; pathname: got "///c:/baz/qux//c:/foo/bar", want "/c:/foo/bar"
+urltestdata.json#606: href: got "file://c//host/path//foo/bar", want "file://host/c:/foo/bar"; host: got "c", want "host"; hostname: got "c", want "host"; pathname: got "//host/path//foo/bar", want "/c:/foo/bar"
+urltestdata.json#607: href: got "abc:/y/z/C://..", want "abc://x/y/z/"; pathname: got "/y/z/C://..", want "/y/z/"
+urltestdata.json#608: expected parse, got failure (error: invalid-host)
+urltestdata.json#609: href: got "file:////example.net/C:/", want "file://example.net/C:/"; host: got "", want "example.net"; hostname: got "", want "example.net"; pathname: got "//example.net/C:/", want "/C:/"
+urltestdata.json#610: href: got "file:////1.2.3.4/C:/", want "file://1.2.3.4/C:/"; host: got "", want "1.2.3.4"; hostname: got "", want "1.2.3.4"; pathname: got "//1.2.3.4/C:/", want "/C:/"
+urltestdata.json#611: href: got "file:////[1::8]/C:/", want "file://[1::8]/C:/"; host: got "", want "[1::8]"; hostname: got "", want "[1::8]"; pathname: got "//[1::8]/C:/", want "/C:/"
+urltestdata.json#612: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#613: href: got "file://C//host///", want "file://host/C:/"; host: got "C", want "host"; hostname: got "C", want "host"; pathname: got "//host///", want "/C:/"
+urltestdata.json#614: href: got "file:////host//C:/", want "file://host/C:/"; host: got "", want "host"; hostname: got "", want "host"; pathname: got "//host//C:/", want "/C:/"
+urltestdata.json#615: href: got "file:////host///C:/", want "file://host/C:/"; host: got "", want "host"; hostname: got "", want "host"; pathname: got "//host///C:/", want "/C:/"
+urltestdata.json#616: href: got "file://C//host///", want "file:///C:/"; host: got "C", want ""; hostname: got "C", want ""; pathname: got "//host///", want "/C:/"
+urltestdata.json#617: href: got "file:////host////C:/", want "file:///C:/"; pathname: got "//host////C:/", want "/C:/"
+urltestdata.json#618: href: got "file:////host///C:/", want "file:///C:/"; pathname: got "//host///C:/", want "/C:/"
+urltestdata.json#619: href: got "file:////host/////C:/", want "file:///C:/"; pathname: got "//host/////C:/", want "/C:/"
+urltestdata.json#620: href: got "file:///C|/", want "file:///C:/"; pathname: got "/C|/", want "/C:/"
+urltestdata.json#621: href: got "file:////C|/", want "file:///C:/"; pathname: got "//C|/", want "/C:/"
+urltestdata.json#622: href: got "file://", want "file:///"; pathname: got "", want "/"
+urltestdata.json#623: href: got "file://?q=v", want "file:///?q=v"; pathname: got "", want "/"
+urltestdata.json#624: href: got "file://#frag", want "file:///#frag"; pathname: got "", want "/"
+urltestdata.json#625: href: got "file://///Y:", want "file:///Y:"; pathname: got "///Y:", want "/Y:"
+urltestdata.json#626: href: got "file://///Y:/", want "file:///Y:/"; pathname: got "///Y:/", want "/Y:/"
+urltestdata.json#627: href: got "file://///Y", want "file:///Y"; pathname: got "///Y", want "/Y"
+urltestdata.json#628: href: got "file://///Y:", want "file:///Y:"; pathname: got "///Y:", want "/Y:"
+urltestdata.json#629: expected failure but parsed: :\//Y:
+urltestdata.json#630: href: got "file://///y:", want "file:///y:"; pathname: got "///y:", want "/y:"
+urltestdata.json#631: href: got "file://///y:/", want "file:///y:/"; pathname: got "///y:/", want "/y:/"
+urltestdata.json#632: href: got "file://///y", want "file:///y"; pathname: got "///y", want "/y"
+urltestdata.json#633: href: got "file://///y:", want "file:///y:"; pathname: got "///y:", want "/y:"
+urltestdata.json#634: expected failure but parsed: :\//y:
+urltestdata.json#635: href: got "file:////localhost//a///foo", want "file://///foo"; pathname: got "//localhost//a///foo", want "///foo"
+urltestdata.json#636: href: got "file:////localhost////foo", want "file://////foo"; pathname: got "//localhost////foo", want "////foo"
+urltestdata.json#637: href: got "file://////foo", want "file:////foo"; pathname: got "////foo", want "//foo"
+urltestdata.json#638: href: got "file://///////one/two", want "file:///one/two"; pathname: got "///////one/two", want "/one/two"
+urltestdata.json#639: href: got "file://////////one/two", want "file:////one/two"; pathname: got "////////one/two", want "//one/two"
+urltestdata.json#640: href: got "file://one/////two", want "file://one/two"; pathname: got "/////two", want "/two"
+urltestdata.json#641: href: got "file:///////one/two", want "file:///one/two"; pathname: got "/////one/two", want "/one/two"
+urltestdata.json#642: href: got "file:////////one/two", want "file:////one/two"; pathname: got "//////one/two", want "//one/two"
+urltestdata.json#643: href: got "file:///////////", want "file:////"; pathname: got "/////////", want "//"
+urltestdata.json#644: href: got "file:///p", want "file:////p"; pathname: got "/p", want "//p"
+urltestdata.json#657: expected failure but parsed: http://?
+urltestdata.json#658: expected failure but parsed: http://#
+urltestdata.json#662: expected parse, got failure (error: invalid-host)
+urltestdata.json#663: expected parse, got failure (error: invalid-host)
+urltestdata.json#664: expected parse, got failure (error: invalid-host)
+urltestdata.json#665: href: got ":##x", want "sc://%C3%B1#x"; protocol: got ":", want "sc:"; host: got "", want "%C3%B1"; hostname: got "", want "%C3%B1"; hash: got "##x", want "#x"
+urltestdata.json#666: href: got ":??x", want "sc://%C3%B1?x"; protocol: got ":", want "sc:"; host: got "", want "%C3%B1"; hostname: got "", want "%C3%B1"; search: got "??x", want "?x"
+urltestdata.json#667: href: got "sc:?", want "sc://?"; search: got "?", want ""
+urltestdata.json#668: href: got "sc:#", want "sc://#"; hash: got "#", want ""
+urltestdata.json#669: href: got "sc:////", want "sc:///"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "////", want "/"
+urltestdata.json#670: href: got "sc://///", want "sc:////"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "/////", want "//"
+urltestdata.json#671: href: got "sc://///x/", want "sc:////x/"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "/////x/", want "//x/"
+urltestdata.json#672: href: got "tftp:/someconfig;mode=netascii", want "tftp://foobar.com/someconfig;mode=netascii"
+urltestdata.json#673: href: got "telnet:/", want "telnet://user:pass@foobar.com:23/"
+urltestdata.json#674: href: got "ut2004:/Index.ut2", want "ut2004://10.10.10.10:7777/Index.ut2"
+urltestdata.json#675: href: got "redis:/0?baz=bam&qux=baz", want "redis://foo:bar@somehost:6379/0?baz=bam&qux=baz"
+urltestdata.json#676: href: got "rsync:/sup", want "rsync://foo@host:911/sup"
+urltestdata.json#677: href: got "git:/foo/bar.git", want "git://github.com/foo/bar.git"
+urltestdata.json#678: href: got "irc:/channel?passwd", want "irc://myserver.com:6999/channel?passwd"
+urltestdata.json#679: href: got "dns:/foo.bar.org?type=TXT", want "dns://fw.example.org:9999/foo.bar.org?type=TXT"
+urltestdata.json#680: href: got "ldap:/ou=People,o=JNDITutorial", want "ldap://localhost:389/ou=People,o=JNDITutorial"
+urltestdata.json#681: href: got "git+https:/foo/bar", want "git+https://github.com/foo/bar"
+urltestdata.json#684: href: got "non-spec://", want "non-spec:/.//"
+urltestdata.json#685: href: got "non-spec://", want "non-spec:/.//"
+urltestdata.json#686: href: got "non-spec:/a//", want "non-spec:/.//"; pathname: got "/a//", want "//"
+urltestdata.json#687: href: got "non-spec://path", want "non-spec:/.//path"
+urltestdata.json#688: href: got "non-spec://path", want "non-spec:/.//path"
+urltestdata.json#689: href: got "non-spec:/a//path", want "non-spec:/.//path"; pathname: got "/a//path", want "//path"
+urltestdata.json#690: href: got "non-spec://.//path", want "non-spec:/.//path"; pathname: got "//.//path", want "//path"
+urltestdata.json#691: href: got "non-spec://..//path", want "non-spec:/.//path"; pathname: got "//..//path", want "//path"
+urltestdata.json#692: href: got "non-spec:/p//path", want "non-spec:/.//path"; pathname: got "/p//path", want "//path"
+urltestdata.json#693: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#694: href: got "non-spec://p", want "non-spec:/.//p"
+urltestdata.json#695: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#696: href: got "non-spec://p/path", want "non-spec:/path"; pathname: got "//p/path", want "/path"
+urltestdata.json#697: expected parse, got failure (error: invalid-host)
+urltestdata.json#698: expected parse, got failure (error: invalid-host)
+urltestdata.json#699: expected parse, got failure (error: invalid-host)
+urltestdata.json#700: expected parse, got failure (error: invalid-host)
+urltestdata.json#701: href: got "non-special:/", want "non-special://[1:2::3]:80/"
+urltestdata.json#703: origin: got "null", want "https://example.com"
+urltestdata.json#704: origin: got "null", want "http://example.org:88"
+urltestdata.json#715: href: got "http://0x7f.0.0.0x7g", want "http://0x7f.0.0.0x7g/"; pathname: got "", want "/"
+urltestdata.json#716: href: got "http://0X7F.0.0.0X7G", want "http://0x7f.0.0.0x7g/"; host: got "0X7F.0.0.0X7G", want "0x7f.0.0.0x7g"; hostname: got "0X7F.0.0.0X7G", want "0x7f.0.0.0x7g"; pathname: got "", want "/"
+urltestdata.json#718: href: got "http://[0:1:0:1:0:1:0:1]", want "http://[0:1:0:1:0:1:0:1]/"; pathname: got "", want "/"
+urltestdata.json#719: href: got "http://[1:0:1:0:1:0:1:0]", want "http://[1:0:1:0:1:0:1:0]/"; pathname: got "", want "/"
+urltestdata.json#721: search: got "?", want ""; hash: got "#", want ""
+urltestdata.json#734: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#735: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#736: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#737: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#739: href: got "non-spec:/test?a#b%00c", want "non-spec://example.org/test?a#b%00c"
+urltestdata.json#741: href: got "file://10.0.0.7:8080///some/dir/bar.html//foo.html", want "file:///some/dir/10.0.0.7:8080/foo.html"; host: got "10.0.0.7:8080", want ""; hostname: got "10.0.0.7", want ""; port: got "8080", want ""; pathname: got "///some/dir/bar.html//foo.html", want "/some/dir/10.0.0.7:8080/foo.html"
+urltestdata.json#742: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#743: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#744: href: got "file:////a­b/p", want "file://ab/p"; host: got "", want "ab"; hostname: got "", want "ab"; pathname: got "//a­b/p", want "/p"
+urltestdata.json#745: href: got "file:////a%C2%ADb/p", want "file://ab/p"; host: got "", want "ab"; hostname: got "", want "ab"; pathname: got "//a%C2%ADb/p", want "/p"
+urltestdata.json#746: href: got "file:////loC𝐀𝐋𝐇𝐨𝐬𝐭/usr/bin", want "file:///usr/bin"; pathname: got "//loC𝐀𝐋𝐇𝐨𝐬𝐭/usr/bin", want "/usr/bin"
+urltestdata.json#747: expected failure but parsed: file:////­/p
+urltestdata.json#748: expected failure but parsed: file:////%C2%AD/p
+urltestdata.json#749: href: got "file:////xn--/p", want "file://xn--/p"; host: got "", want "xn--"; hostname: got "", want "xn--"; pathname: got "//xn--/p", want "/p"
+urltestdata.json#751: href: got "non-special:cannot-be-a-base-url-\0\u{01}\u{1F}\u{1E}~\u{7F}", want "non-special:cannot-be-a-base-url-%00%01%1F%1E~%7F%C2%80"; pathname: got "cannot-be-a-base-url-\0\u{01}\u{1F}\u{1E}~\u{7F}", want "cannot-be-a-base-url-%00%01%1F%1E~%7F%C2%80"
+urltestdata.json#752: href: got "non-special:cannot-be-a-base-url-!\"$%&\'()*+,-.;<=>@[/]^_`{|}~@/", want "non-special:cannot-be-a-base-url-!\"$%&\'()*+,-.;<=>@[\\]^_`{|}~@/"; pathname: got "cannot-be-a-base-url-!\"$%&\'()*+,-.;<=>@[/]^_`{|}~@/", want "cannot-be-a-base-url-!\"$%&\'()*+,-.;<=>@[\\]^_`{|}~@/"
+urltestdata.json#753: href: got "https://www.example.com/path{\u{7F}path.html?query%27%7F=query#fragment%3C%7Ffragment", want "https://www.example.com/path%7B%7Fpath.html?query%27%7F=query#fragment%3C%7Ffragment"; pathname: got "/path{\u{7F}path.html", want "/path%7B%7Fpath.html"
+urltestdata.json#754: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#755: expected parse, got failure (error: forbidden-host-code-point)
+urltestdata.json#756: expected parse, got failure (error: forbidden-host-code-point)
+urltestdata.json#757: expected parse, got failure (error: invalid-host)
+urltestdata.json#758: expected parse, got failure (error: forbidden-host-code-point)
+urltestdata.json#759: expected parse, got failure (error: invalid-host)
+urltestdata.json#761: href: got "foo:/ !\"$%&\'()*+,-./:;<=>@[/]^_`{|}~", want "foo://host/%20!%22$%&\'()*+,-./:;%3C=%3E@[\\]%5E_%60%7B|%7D~"; pathname: got "/ !\"$%&\'()*+,-./:;<=>@[/]^_`{|}~", want "/%20!%22$%&\'()*+,-./:;%3C=%3E@[\\]%5E_%60%7B|%7D~"
+urltestdata.json#762: href: got "wss://host/ !\"$%&\'()*+,-./:;<=>@[/]^_`{|}~", want "wss://host/%20!%22$%&\'()*+,-./:;%3C=%3E@[/]%5E_%60%7B|%7D~"; pathname: got "/ !\"$%&\'()*+,-./:;<=>@[/]^_`{|}~", want "/%20!%22$%&\'()*+,-./:;%3C=%3E@[/]%5E_%60%7B|%7D~"
+urltestdata.json#763: href: got "foo:/dir/?%20!%22$%&\'()*+,-./:;%3C=%3E?@[\\]^_`{|}~", want "foo://host/dir/?%20!%22$%&\'()*+,-./:;%3C=%3E?@[\\]^_`{|}~"
+urltestdata.json#765: href: got "foo:/dir/#%20!%22#$%&\'()*+,-./:;%3C=%3E?@[\\]^_%60{|}~", want "foo://host/dir/#%20!%22#$%&\'()*+,-./:;%3C=%3E?@[\\]^_%60{|}~"
+urltestdata.json#767: href: got "abc:/path/rootless", want "abc:rootless"; host: got "host", want ""; hostname: got "host", want ""; pathname: got "/path/rootless", want "rootless"
+urltestdata.json#768: href: got "abc:/path/rootless", want "abc:rootless"; pathname: got "/path/rootless", want "rootless"
+urltestdata.json#769: href: got "abc:path/rootless", want "abc:rootless"; pathname: got "path/rootless", want "rootless"
+urltestdata.json#770: href: got "abc:/path//rooted", want "abc:/rooted"; host: got "host", want ""; hostname: got "host", want ""; pathname: got "/path//rooted", want "/rooted"
+urltestdata.json#771: expected failure but parsed: :##
+urltestdata.json#772: expected failure but parsed: :??
+urltestdata.json#798: expected parse, got failure (error: invalid-host)
+urltestdata.json#800: expected failure but parsed: http://foo.0x
+urltestdata.json#803: expected failure but parsed: https://y
+urltestdata.json#804: href: got "https://x/\0y", want "https://x/%00y"; pathname: got "/\0y", want "/%00y"
+urltestdata.json#806: search: got "?", want ""
+urltestdata.json#808: href: got "https://x/￿y", want "https://x/%EF%BF%BFy"; pathname: got "/￿y", want "/%EF%BF%BFy"
+urltestdata.json#810: search: got "?", want ""
+urltestdata.json#811: href: got "non-special:\0y", want "non-special:%00y"; pathname: got "\0y", want "%00y"
+urltestdata.json#812: href: got "non-special:x/\0y", want "non-special:x/%00y"; pathname: got "x/\0y", want "x/%00y"
+urltestdata.json#814: search: got "?", want ""
+urltestdata.json#815: href: got "non-special:￿y", want "non-special:%EF%BF%BFy"; pathname: got "￿y", want "%EF%BF%BFy"
+urltestdata.json#816: href: got "non-special:x/￿y", want "non-special:x/%EF%BF%BFy"; pathname: got "x/￿y", want "x/%EF%BF%BFy"
+urltestdata.json#818: search: got "?", want ""
+urltestdata.json#820: href: got "https://example.com/\"quoted\"", want "https://example.com/%22quoted%22"; pathname: got "/\"quoted\"", want "/%22quoted%22"
+urltestdata.json#821: expected parse, got failure (error: invalid-host)
+urltestdata.json#824: expected parse, got failure (error: invalid-host)
+urltestdata.json#827: expected parse, got failure (error: invalid-host)
+urltestdata.json#828: href: got "data:/pathname?search#hash", want "data://example.com:8080/pathname?search#hash"
+urltestdata.json#829: href: got "data:/test", want "data:///test"
+urltestdata.json#830: href: got "data:/a/b", want "data://test/b"; pathname: got "/a/b", want "/b"
+urltestdata.json#833: expected failure but parsed: data:
+urltestdata.json#834: href: got "javascript:/pathname?search#hash", want "javascript://example.com:8080/pathname?search#hash"
+urltestdata.json#835: href: got "javascript:/test", want "javascript:///test"
+urltestdata.json#836: href: got "javascript:/a/b", want "javascript://test/b"; pathname: got "/a/b", want "/b"
+urltestdata.json#839: expected failure but parsed: javascript:
+urltestdata.json#840: href: got "mailto:/pathname?search#hash", want "mailto://example.com:8080/pathname?search#hash"
+urltestdata.json#841: href: got "mailto:/test", want "mailto:///test"
+urltestdata.json#842: href: got "mailto:/a/b", want "mailto://test/b"; pathname: got "/a/b", want "/b"
+urltestdata.json#845: expected failure but parsed: mailto:
+urltestdata.json#846: href: got "intent:/pathname?search#hash", want "intent://example.com:8080/pathname?search#hash"
+urltestdata.json#847: href: got "intent:/test", want "intent:///test"
+urltestdata.json#848: href: got "intent:/a/b", want "intent://test/b"; pathname: got "/a/b", want "/b"
+urltestdata.json#851: expected failure but parsed: intent:
+urltestdata.json#852: href: got "urn:/pathname?search#hash", want "urn://example.com:8080/pathname?search#hash"
+urltestdata.json#853: href: got "urn:/test", want "urn:///test"
+urltestdata.json#854: href: got "urn:/a/b", want "urn://test/b"; pathname: got "/a/b", want "/b"
+urltestdata.json#857: expected failure but parsed: urn:
+urltestdata.json#858: href: got "turn:/pathname?search#hash", want "turn://example.com:8080/pathname?search#hash"
+urltestdata.json#859: href: got "turn:/test", want "turn:///test"
+urltestdata.json#860: href: got "turn:/a/b", want "turn://test/b"; pathname: got "/a/b", want "/b"
+urltestdata.json#863: expected failure but parsed: turn:
+urltestdata.json#864: href: got "stun:/pathname?search#hash", want "stun://example.com:8080/pathname?search#hash"
+urltestdata.json#865: href: got "stun:/test", want "stun:///test"
+urltestdata.json#866: href: got "stun:/a/b", want "stun://test/b"; pathname: got "/a/b", want "/b"
+urltestdata.json#869: expected failure but parsed: stun:
+urltestdata.json#870: expected parse, got failure (error: invalid-host)
+urltestdata.json#871: expected parse, got failure (error: invalid-host)
+urltestdata.json#872: href: got "android:/a", want "android://x:0/a"
+urltestdata.json#873: href: got "drivefs:/a", want "drivefs://x:0/a"
+urltestdata.json#874: href: got "chromeos-steam:/a", want "chromeos-steam://x:0/a"
+urltestdata.json#875: href: got "steam:/a", want "steam://x:0/a"
+urltestdata.json#876: href: got "materialized-view:/a", want "materialized-view://x:0/a"
+urltestdata.json#877: expected parse, got failure (error: invalid-host)
+urltestdata.json#878: expected parse, got failure (error: invalid-host)
+urltestdata.json#879: expected parse, got failure (error: invalid-host)
+urltestdata.json#880: expected parse, got failure (error: invalid-host)
+urltestdata.json#881: expected parse, got failure (error: invalid-host)
+urltestdata.json#882: expected parse, got failure (error: invalid-host)
+urltestdata.json#883: expected parse, got failure (error: invalid-host)
+urltestdata.json#884: expected parse, got failure (error: invalid-host)
+urltestdata.json#885: href: got "http://example.org///test", want "http://test/"; host: got "example.org", want "test"; hostname: got "example.org", want "test"; pathname: got "///test", want "/"
+urltestdata.json#886: href: got "http://example.org/////////test", want "http://test/"; host: got "example.org", want "test"; hostname: got "example.org", want "test"; pathname: got "/////////test", want "/"
+urltestdata.json#887: href: got "http://example.org///example.org/path", want "http://example.org/path"; pathname: got "///example.org/path", want "/path"
+urltestdata.json#888: href: got "http://example.org///example.org/path", want "http://example.org/path"; pathname: got "///example.org/path", want "/path"
+urltestdata.json#889: href: got "http://example.org///example.org/", want "http://example.org/"; pathname: got "///example.org/", want "/"
+urltestdata.json#890: href: got "http://example.org///example.org/path/", want "http://example.org/"; pathname: got "///example.org/path/", want "/"
+urltestdata.json#891: href: got "http://example.org///example.org/path/path", want "http://example.org/path"; pathname: got "///example.org/path/path", want "/path"
+urltestdata.json#892: href: got "http://example.org///////example.org/path", want "http://example.org/path"; pathname: got "///////example.org/path", want "/path"
+urltestdata.json#893: href: got "file:///////abcdef/", want "file:///"; pathname: got "/////abcdef/", want "/"
+urltestdata.json#894: href: got "file:///////////a/", want "file://////"; pathname: got "/////////a/", want "////"
+urltestdata.json#895: href: got "file://a/////", want "file://a/"; pathname: got "/////", want "/"
+urltestdata.json#896: href: got "non-special://opaque", want "non-special:\\\\opaque"; pathname: got "//opaque", want "\\\\opaque"
+urltestdata.json#897: href: got "non-special://opaque/path", want "non-special:\\\\opaque/path"; pathname: got "//opaque/path", want "\\\\opaque/path"
+urltestdata.json#898: href: got "non-special://opaque/path", want "non-special:\\\\opaque\\path"; pathname: got "//opaque/path", want "\\\\opaque\\path"
+urltestdata.json#899: href: got "non-special://opaque", want "non-special:\\/opaque"; pathname: got "//opaque", want "\\/opaque"
+urltestdata.json#900: href: got "non-special://path", want "non-special:/\\path"; pathname: got "//path", want "/\\path"
+urltestdata.json#901: expected failure but parsed: non-special:/a
+urltestdata.json#902: href: got "non-special:/a/b", want "non-special://host/a\\b"; pathname: got "/a/b", want "/a\\b"
+urltestdata.json#903: href: got "foo:/\\a", want "foo://foo/\\a"
+urltestdata.json#904: href: got "foo:/\\/a", want "foo://foo/\\/a"
+urltestdata.json#905: href: got "foo:/\\/a", want "foo://foo/\\\\a"; pathname: got "/\\/a", want "/\\\\a"
+urltestdata.json#908: href: got "data:text/plain,test#%00%01%09%0A%0D%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9", want "data:text/plain,test#%00%01%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9"; hash: got "#%00%01%09%0A%0D%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9", want "#%00%01%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9"
+urltestdata.json#909: href: got "about:blank#%00%01%09%0A%0D%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9", want "about:blank#%00%01%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9"; hash: got "#%00%01%09%0A%0D%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9", want "#%00%01%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9"
+urltestdata.json#910: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#911: href: got "git:??q2", want "git://host?q2"; search: got "??q2", want "?q2"
+urltestdata.json#912: href: got "git:?q##h", want "git://host?q#h"; hash: got "##h", want "#h"
+urltestdata.json#913: href: got "git://a??q2", want "git:/.//a?q2"; search: got "??q2", want "?q2"
+urltestdata.json#914: href: got "git://a?q##h", want "git:/.//a?q#h"; hash: got "##h", want "#h"
+toascii.json#1: got nil, want "xn--a---kp0a"
+toascii.json#4: got nil, want "xn----xhn"
+toascii.json#6: got nil, want "-x.xn--zca"
+toascii.json#8: got nil, want "x-.xn--zca"
+toascii.json#10: got nil, want "x..xn--zca"
+toascii.json#17: got nil, want "xn--zca.xn--zca"
+toascii.json#19: got nil, want "ab--c.xn--zca"
+toascii.json#24: got nil, want "xn--10cl1a0b660p"
+toascii.json#25: got nil, want "xn--mgba3gch31f060k"
+toascii.json#29: got nil, want "xn--x01234567890123456789012345678901234567890123456789012345678901-6963b"
+toascii.json#31: got nil, want "x01234567890123456789012345678901234567890123456789012345678901x.xn--zca"
+toascii.json#34: got nil, want "01234567890123456789012345678901234567890123456789.01234567890123456789012345678901234567890123456789.01234567890123456789012345678901234567890123456789.01234567890123456789012345678901234567890123456789.0123456789012345678901234567890123456789012345678.xn--zca"
+toascii.json#35: got nil, want "ab"
+toascii.json#36: got nil, want "xn--1ch"
+toascii.json#37: got nil, want "xn--gdh"
+toascii.json#38: got nil, want "xn--hdh"
+toascii.json#39: got nil, want "xn--1ch"
+toascii.json#40: got nil, want "xn--gdh"
+toascii.json#41: got nil, want "xn--hdh"
+toascii.json#42: got nil, want "xn--1ch"
+toascii.json#43: got nil, want "xn--gdh"
+toascii.json#44: got nil, want "xn--hdh"
+toascii.json#45: got nil, want "xn--fa-hia.de"
+toascii.json#46: got nil, want "xn--nxasmm1c.com"
+toascii.json#47: got nil, want "xn--10cl1a0b660p.com"
+toascii.json#48: got nil, want "xn--mgba3gch31f060k.com"
+toascii.json#49: got nil, want "www.xn--looout-5bb.net"
+toascii.json#50: got nil, want "xn--1qeaa.lookout.net"
+toascii.json#51: got nil, want "www.lookout.xn--l1adi"
+toascii.json#53: got nil, want "www.xn--lookoutnet-406e"
+toascii.json#57: got "lookout.net", want failure
+toascii.json#59: got nil, want "lookout.net"
+toascii.json#60: got nil, want "lookout.net"
+toascii.json#61: got nil, want "lookout.net"
+toascii.json#65: got nil, want "xn--looout-kp7b.net"
+toascii.json#67: got nil, want "lookout.net"
+toascii.json#71: got nil, want "xn--bcher-kva.de"
+toascii.json#72: got nil, want "xn--g6h.net"
+toascii.json#74: got nil, want "xn--s5a.com"
+toascii.json#75: got nil, want "xn--snl.com"
+toascii.json#76: got nil, want "xn--r5g.com"
+toascii.json#77: got nil, want "lookout.net"
+toascii.json#78: got "gOoGle.com", want "google.com"
+toascii.json#79: got nil, want "xn--15b8c.com"
+toascii.json#80: got nil, want "xn--zca.com"
+toascii.json#81: got nil, want "xn--zca.foo.com"
+toascii.json#86: got nil, want "xn--fo-3ja.bar.com"
