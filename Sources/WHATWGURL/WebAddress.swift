@@ -5,44 +5,33 @@
 // and its public component accessors. The parser and serializer live in their
 // own files (Parser.swift, Serializer.swift) so each stays small.
 //
-// M0: the parser is a stub that reports failure for every input. It is
-// implemented milestone by milestone (M1–M3). The public shape is final so
-// the conformance harness and later milestones build on it without churn.
+// The type holds the internal structured form (`ParsedURL`) and exposes the
+// WHATWG component accessors, each of which serializes from that form. The
+// public shape is final so the conformance harness and later milestones build
+// on it without churn.
 
 import Foundation
 
-/// A parsed WHATWG URL. Value type, `Hashable`, `Sendable`, `Codable` (as the
-/// serialized string). Never uses Foundation's `URL` for parsing.
+/// A parsed WHATWG URL. Value type, `Hashable`, `Sendable`. Never uses
+/// Foundation's `URL` for parsing.
 public struct WebAddress: Hashable, Sendable {
-    /// The scheme, without the trailing colon (e.g. `"http"`).
-    public var scheme: String
-    /// The username, percent-decoded form as stored.
-    public var username: String
-    /// The password, percent-decoded form as stored.
-    public var password: String
-    /// The host, serialized (IPv6 in brackets, IPv4 as-is, domain as-is).
-    public var host: String
-    /// The port, as a string; empty when the port is the scheme's default.
-    public var port: String
-    /// The path, serialized (leading `/` for special URLs).
-    public var path: String
-    /// The query, without the leading `?`; empty when there is no query.
-    public var query: String
-    /// The fragment, without the leading `#`; empty when there is no fragment.
-    public var fragment: String
-    /// True for the special schemes (http, https, ftp, file, ws, wss).
-    public var isSpecial: Bool
-    /// True when the scheme is `file`.
-    public var isFile: Bool
+    /// The internal structured form. Internal so the public API is the
+    /// serialized accessors below.
+    let url: ParsedURL
 
     // MARK: Parsing
 
     /// Parse `input` against an optional `base`, per the URL Standard.
     /// Returns `nil` when the input is invalid.
     public init?(_ input: String, base: WebAddress? = nil) {
-        let result = Parser.parse(input, base: base)
+        let result = Parser.parseInternal(input, base: base)
         guard let url = result.url else { return nil }
-        self = url
+        self.url = url
+    }
+
+    /// Internal: wrap an already-parsed `ParsedURL`.
+    init(url: ParsedURL) {
+        self.url = url
     }
 
     /// Parse `input` against an optional `base`, reporting the validation
@@ -59,25 +48,49 @@ public struct WebAddress: Hashable, Sendable {
 
     /// The serialized URL (the `href`).
     public var href: String {
-        Serializer.serialize(self)
+        Serializer.serialize(url)
     }
 
     /// The origin, per the URL Standard's origin rules.
     public var origin: String {
-        Serializer.origin(self)
+        Serializer.origin(url)
     }
 
     // MARK: Component accessors (URLUtils members)
 
+    /// The scheme, without the trailing colon (e.g. `"http"`).
+    public var scheme: String { url.scheme }
+    /// The username, as stored (percent-encoded).
+    public var username: String { url.username }
+    /// The password, as stored (percent-encoded).
+    public var password: String { url.password }
+    /// The host with the port (the WHATWG `host` accessor: host, then `:`
+    /// and the port when the port is not the scheme's default).
+    public var host: String {
+        let h = Serializer.host(url)
+        let p = Serializer.port(url)
+        return p.isEmpty ? h : h + ":" + p
+    }
+    /// The host only (the WHATWG `hostname` accessor; IPv6 in brackets).
+    public var hostname: String { Serializer.host(url) }
+    /// The port as a string; empty when the port is the scheme's default.
+    public var port: String { Serializer.port(url) }
+    /// The path (the WHATWG `pathname` accessor; leading `/` for special
+    /// URLs).
+    public var pathname: String { Serializer.path(url) }
+    /// The query, without the leading `?`; empty when there is no query.
+    public var query: String { url.query ?? "" }
+    /// The query with its leading `?`; empty string when there is no query.
+    public var search: String { url.query == nil ? "" : "?" + (url.query ?? "") }
+    /// The fragment, without the leading `#`; empty when there is none.
+    public var fragment: String { url.fragment ?? "" }
+    /// The fragment with its leading `#`; empty string when there is none.
+    public var hash: String { url.fragment == nil ? "" : "#" + (url.fragment ?? "") }
+    /// True for the special schemes (http, https, ftp, file, ws, wss).
+    public var isSpecial: Bool { url.isSpecial }
+    /// True when the scheme is `file`.
+    public var isFile: Bool { url.isFile }
     /// The scheme with its trailing colon (e.g. `"http:"`). Named
     /// `protocolString` because `protocol` is a Swift keyword.
-    public var protocolString: String { scheme + ":" }
-    /// The host with brackets for IPv6 (same as `host` here).
-    public var hostname: String { host }
-    /// The path with its leading `/` for special URLs (same as `path`).
-    public var pathname: String { path }
-    /// The query with its leading `?`; empty string when there is no query.
-    public var search: String { query.isEmpty ? "" : "?" + query }
-    /// The fragment with its leading `#`; empty string when there is none.
-    public var hash: String { fragment.isEmpty ? "" : "#" + fragment }
+    public var protocolString: String { url.scheme + ":" }
 }

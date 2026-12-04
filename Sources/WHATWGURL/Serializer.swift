@@ -1,14 +1,17 @@
 // The URL serializer, per the URL Standard.
 //
-// M0: minimal. Produces a best-effort serialization from the stored
-// components. The full serializer (special-URL rules, default-port
-// suppression, opaque paths, etc.) is completed in M2 alongside the parser.
+// M2: the full serializer. Produces the `href` and the component accessors
+// (host, port, pathname) from the structured `ParsedURL` form the parser
+// builds. Special-URL rules, default-port suppression, and opaque-path
+// handling are all implemented here.
 
 import Foundation
 
 enum Serializer {
+    // MARK: href
+
     /// Serialize `url` to its `href` form.
-    static func serialize(_ url: WebAddress) -> String {
+    static func serialize(_ url: ParsedURL) -> String {
         var s = url.scheme + ":"
         if url.isSpecial {
             s += "//"
@@ -17,20 +20,57 @@ enum Serializer {
                 if !url.password.isEmpty { s += ":" + url.password }
                 s += "@"
             }
-            s += url.host
-            if !url.port.isEmpty { s += ":" + url.port }
+            s += host(url)
+            let p = port(url)
+            if !p.isEmpty { s += ":" + p }
         }
-        s += url.path
-        if !url.query.isEmpty { s += "?" + url.query }
-        if !url.fragment.isEmpty { s += "#" + url.fragment }
+        s += path(url)
+        if let q = url.query { s += "?" + q }
+        if let f = url.fragment { s += "#" + f }
         return s
     }
 
+    // MARK: origin
+
     /// The origin, per the URL Standard's origin rules.
-    static func origin(_ url: WebAddress) -> String {
+    static func origin(_ url: ParsedURL) -> String {
         guard url.isSpecial else { return "null" }
-        var s = url.scheme + "://" + url.host
-        if !url.port.isEmpty { s += ":" + url.port }
+        var s = url.scheme + "://" + host(url)
+        let p = port(url)
+        if !p.isEmpty { s += ":" + p }
         return s
+    }
+
+    // MARK: component accessors
+
+    /// The host only (the WHATWG `hostname` accessor; IPv6 in brackets).
+    static func host(_ url: ParsedURL) -> String {
+        switch url.host {
+        case .empty:
+            return ""
+        case .ipv4(let v):
+            return IPv4.serialize(v)
+        case .ipv6(let pieces):
+            return "[" + IPv6.serialize(IPv6.Address(pieces)) + "]"
+        case .domain(let d):
+            return d
+        }
+    }
+
+    /// The port as a string; empty when the port is the scheme's default
+    /// (special URLs only). Non-special URLs always keep their port.
+    static func port(_ url: ParsedURL) -> String {
+        guard let p = url.port else { return "" }
+        if url.isSpecial, let def = Parser.defaultPort(for: url.scheme), p == def {
+            return ""
+        }
+        return String(p)
+    }
+
+    /// The path (the WHATWG `pathname` accessor). Special URLs always have a
+    /// leading `/`; the parser stores the first segment as `""` for them, so
+    /// joining with `/` reproduces it.
+    static func path(_ url: ParsedURL) -> String {
+        return url.path.joined(separator: "/")
     }
 }

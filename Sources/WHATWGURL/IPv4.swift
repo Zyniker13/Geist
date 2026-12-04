@@ -70,7 +70,7 @@ public enum IPv4 {
 
     /// Parse a single part with the URL Standard's IPv4 number parser.
     /// Returns `(value, validationError)` or `nil` on failure.
-    private static func parseNumber(_ input: String) -> (value: Int, validationError: Bool)? {
+    static func parseNumber(_ input: String) -> (value: Int, validationError: Bool)? {
         var chars = Array(input)
         guard !chars.isEmpty else { return nil }
         var validationError = false
@@ -85,10 +85,19 @@ public enum IPv4 {
             radix = 8
         }
         if chars.isEmpty { return (0, true) }
+        // The URL Standard uses arbitrary-precision integers here. We only
+        // ever need to distinguish values below 2^32 from values at or above
+        // it: the largest limit the caller applies is 2^32 (a single-part
+        // address), so any part value >= 2^32 is guaranteed to be rejected.
+        // Saturating at 2^32 therefore preserves the accept/reject decision
+        // without overflowing a 64-bit Int on inputs like 18446744073709551616.
+        let cap = 1 << 32
         var value = 0
         for ch in chars {
             guard let digit = radixDigit(ch, radix: radix) else { return nil }
+            if value >= cap { continue }
             value = value * radix + digit
+            if value > cap { value = cap }
         }
         return (value, validationError)
     }

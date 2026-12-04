@@ -28,7 +28,7 @@ final class ToASCIITests: XCTestCase {
         var results: [Conformance.CaseResult] = []
         for (index, e) in entries {
             let key = "toascii.json#\(index)"
-            let got = DomainToASCII.toASCII(e.input)
+            let got = DomainToASCII.toASCII(e.input, isBasicURL: false)
             let passed: Bool
             let detail: String
             if let want = e.output {

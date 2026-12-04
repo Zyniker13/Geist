@@ -8,10 +8,25 @@ import XCTest
 import WHATWGURL
 
 final class WebAddressAPITests: XCTestCase {
-    func testParseStubFailsEveryInput() {
-        // M0: the parser is a stub that fails every input.
-        XCTAssertNil(WebAddress("https://example.org/"))
+    func testParseBasicURL() {
+        // M2: the parser now succeeds on valid input.
+        let u = WebAddress("https://example.org/")
+        XCTAssertNotNil(u)
+        XCTAssertEqual(u?.scheme, "https")
+        XCTAssertEqual(u?.hostname, "example.org")
+        XCTAssertEqual(u?.port, "")
+        XCTAssertEqual(u?.pathname, "/")
+        XCTAssertEqual(u?.href, "https://example.org/")
+        XCTAssertEqual(u?.origin, "https://example.org")
         let r = WebAddress.parse("https://example.org/")
+        XCTAssertNotNil(r.url)
+        XCTAssertNil(r.error)
+    }
+
+    func testParseInvalidFails() {
+        // A special URL with no host is invalid.
+        XCTAssertNil(WebAddress("http://"))
+        let r = WebAddress.parse("http://")
         XCTAssertNil(r.url)
         XCTAssertNotNil(r.error)
     }
