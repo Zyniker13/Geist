@@ -1,9 +1,14 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** M1 — percent-encoding, IPv4/IPv6 parsing and serialization,
-  opaque hosts, forbidden code points.
-- **Next step:** M2, the basic URL parser state machine and serializer.
+- **Last done:** M2 parser + serializer landed (commit 82352f4); CI red
+  because expected-failures.txt was not regenerated. Regenerated it
+  (commit ef46337): urltestdata 372/915, toascii 40/87, percent-encoding
+  7/7, 0 unexpected. CI green (run 47400956654).
+- **Next step:** M2 "Done when" = every urltestdata case passes except
+  IDNA cases (listed for M3). 543 urltestdata cases still fail; triage
+  each: IDNA-needed (list for M3) vs parser bug (fix). Then split
+  Parser.swift (891 lines) under the 400-line rule.
 - **Blocked on:** nothing.
 
 ## M0 starting pass counts (2026-12-03)
@@ -40,3 +45,8 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
   serializer, IPv6 parser (compression, embedded IPv4, validation errors) and
   serializer (shortest form), forbidden host/domain code points, opaque hosts.
   26 IPv4/IPv6 + 7 host unit tests, all green; percent-encoding.json 7/7.
+- 2026-12-04: M2 parser + serializer landed (82352f4) but CI went red: the
+  expected-failures list was still the M1 baseline, so 138 cases now passed
+  and 41 new cases failed, both unlisted. Regenerated the list from the
+  parser's actual results (ef46337): urltestdata 372/915, toascii 40/87,
+  percent-encoding 7/7, 0 unexpected. CI green (run 47400956654).
