@@ -1,11 +1,12 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** forbidden-host check now set in .host/.hostname states per spec; 5 listed cases now pass (dropped from expected-failures.txt). 532/915 urltestdata pass. check.sh OK; pushed 1ca32d6.
+- **Last done:** relative-slash non-special else-branch per spec (keep components, re-read current char; no more manual advance). 532/915 urltestdata pass. check.sh OK; pushed 410ed9d.
 - **Next step:** fix scheme-mismatch (#9), empty-host (#37), invalid-host (#39), base-component reuse (#40/#41). Prune expected-failures.txt each step.
 - **Blocked on:** nothing.
 
 - 2026-12-05: forbidden-host fix; 532/915 passing; pushed 1ca32d6.
+- 2026-12-05: relative-slash spec fix; 532/915 (unchanged); pushed 410ed9d; CI 47537299567 queued.
 
 ## M0 starting pass counts (2026-12-03)
 
