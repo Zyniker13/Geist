@@ -1,13 +1,13 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** M2 parser fix — added missing `.path` state (flush path,
-  handle `/`, `?`, `#`, EOF). 65 urltestdata cases now pass that were
-  listed as expected-failures; removed them from the list (543 → 478
-  expected failures). check.sh green.
-- **Next step:** triage remaining 478 urltestdata failures: IDNA (list
-  for M3) vs parser bugs (fix). Then split Parser.swift (891 lines)
-  under the 400-line rule.
+- **Last done:** fixed explicit-scheme URL handling — absolute URLs now
+  reset base components and skip the scheme-mismatch rejection (per spec).
+  55 urltestdata cases newly pass; expected-failures.txt shrunk 478 → 423
+  (492/915). check.sh green; pushed ca68999.
+- **Next step:** triage remaining 423 urltestdata failures — most are
+  path-merging bugs (double-slash / `.` / `..` handling) and scheme-mismatch
+  edge cases; fix parser bugs before re-listing. Then split Parser.swift.
 - **Blocked on:** nothing.
 
 ## M0 starting pass counts (2026-12-03)
@@ -49,6 +49,7 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
   and 41 new cases failed, both unlisted. Regenerated the list from the
   parser's actual results (ef46337): urltestdata 372/915, toascii 40/87,
   percent-encoding 7/7, 0 unexpected. CI green (run 47400956654).
+- 2026-12-05: fixed explicit-scheme absolute-URL handling (ca68999).
 - 2026-12-05: fixed `.path` state in Parser.swift (was missing entirely —
   switch fell through to `default`, so path handling was broken). 65
   urltestdata cases newly pass; expected-failures.txt shrunk 543 → 478.
