@@ -49,7 +49,6 @@ toascii.json#80: got nil, want "xn--zca.com"
 toascii.json#81: got nil, want "xn--zca.foo.com"
 toascii.json#86: got nil, want "xn--fo-3ja.bar.com"
 urltestdata.json#0: expected parse, got failure (error: invalid-host)
-urltestdata.json#3: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#4: href: got "non-special:/x", want "non-special://test@test/x"
 urltestdata.json#5: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#6: href: got "http://foo.com/foo/bar", want "http://example.org/foo/foo.com"; origin: got "http://foo.com", want "http://example.org"; host: got "foo.com", want "example.org"; hostname: got "foo.com", want "example.org"; pathname: got "/foo/bar", want "/foo/foo.com"
@@ -122,10 +121,6 @@ urltestdata.json#187: expected failure but parsed: http://foo:-80/
 urltestdata.json#192: href: got "gopher:/", want "gopher://foo:70/"
 urltestdata.json#193: href: got "gopher:/", want "gopher://foo:443/"
 urltestdata.json#225: href: got "https://example.com/aaa/bbb/%2e%2e?query", want "https://example.com/aaa/?query"; pathname: got "/aaa/bbb/%2e%2e", want "/aaa/"
-urltestdata.json#233: expected parse, got failure (error: forbidden-host-code-point)
-urltestdata.json#234: expected parse, got failure (error: forbidden-host-code-point)
-urltestdata.json#235: expected parse, got failure (error: forbidden-host-code-point)
-urltestdata.json#253: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#254: expected parse, got failure (error: empty-host)
 urltestdata.json#255: href: got "http://test.txt/test", want "http://www.example.com/test.txt"; origin: got "http://test.txt", want "http://www.example.com"; host: got "test.txt", want "www.example.com"; hostname: got "test.txt", want "www.example.com"; pathname: got "/test", want "/test.txt"
 urltestdata.json#265: href: got "http://www.example2.com/test", want "http://www.example2.com/"; pathname: got "/test", want "/"

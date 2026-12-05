@@ -317,9 +317,6 @@ enum Parser {
                     }
                     advance()
                 } else if let ch {
-                    if buffer.isEmpty && isForbiddenHostCodePoint(ch) {
-                        bufferHasForbiddenHost = true
-                    }
                     buffer.append(ch)
                     advance()
                 } else {
