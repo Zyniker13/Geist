@@ -1,12 +1,12 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** fixed `.`/`..` segment normalization on EOF and
-  query/fragment flushes (flushPathSegment helper). 3 cases newly pass;
-  expected-failures.txt shrunk 423 → 420 (495/915). check.sh green; pushed 9724e3b.
-- **Next step:** triage remaining 420 urltestdata failures: path-merging
-  bugs (double-slash / `.` / `..` handling) and scheme-mismatch
-  edge cases; fix parser bugs before re-listing. Then split Parser.swift.
+- **Last done:** search/hash getters return "" when query/fragment is null
+  or empty (per spec), fixing #31/#32/#36 and 8 more cases. Expected-failures
+  shrunk 420 → 409; 506/915 passing. check.sh green; pushed 2d35060.
+- **Next step:** fix next cluster of failures (~409): expected-parse
+  failures (#9 scheme-mismatch, #37 empty-host, #39 invalid-host) then
+  path/%-encoding bugs; prune expected-failures.txt each step.
 - **Previously:** fixed explicit-scheme URL handling — absolute URLs now
   reset base components and skip the scheme-mismatch rejection (per spec).
   55 urltestdata cases newly pass; expected-failures.txt shrunk 478 → 423
