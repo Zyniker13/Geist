@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** search/hash getters return "" when query/fragment is null
+- **Last done:** STATUS — reverted DUMP_FAILS instrumentation, sorted expected-failures.txt (456 entries); CI green; pushed e61b9f9. Previous: search/hash getters return "" when query/fragment is null
   or empty (per spec), fixing #31/#32/#36 and 8 more cases. Expected-failures
   shrunk 420 → 409; 506/915 passing. check.sh green; pushed 2d35060.
 - **Next step:** fix next cluster of failures (~409): expected-parse
