@@ -60,3 +60,12 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
 - 2026-12-05: fixed `.path` state in Parser.swift (was missing entirely —
   switch fell through to `default`, so path handling was broken). 65
   urltestdata cases newly pass; expected-failures.txt shrunk 543 → 478.
+
+## Triage (2026-12-05)
+- 420 expected-failures (listed); 495 pass. Listed failures cluster:
+  - percent-encoding in path/search (e.g. #9, #10)
+  - forbidden-host-code-point handling (#3, #5, #39)
+  - base-component reuse on explicit-scheme (#40, #41) — investigated, reset stays
+  - hash/search/empty-segment edge cases (#31, #36)
+- Confirmed explicit-scheme base-reuse regression (440 pass); reverted.
+- `DUMP_FAILURES=1 swift test --filter URLTestData` prints the failing keys.
