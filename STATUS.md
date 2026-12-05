@@ -53,6 +53,10 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
   parser's actual results (ef46337): urltestdata 372/915, toascii 40/87,
   percent-encoding 7/7, 0 unexpected. CI green (run 47400956654).
 - 2026-12-05: fixed explicit-scheme absolute-URL handling (ca68999).
+- 2026-12-05: tested explicit-scheme base-component reuse — regression
+  (440/475, 55 unlisted unexpected-fail); reverted, explicit-scheme reset
+  (ca68999) stays.
+
 - 2026-12-05: fixed `.path` state in Parser.swift (was missing entirely —
   switch fell through to `default`, so path handling was broken). 65
   urltestdata cases newly pass; expected-failures.txt shrunk 543 → 478.
