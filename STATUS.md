@@ -1,13 +1,16 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** fixed explicit-scheme URL handling — absolute URLs now
+- **Last done:** fixed `.`/`..` segment normalization on EOF and
+  query/fragment flushes (flushPathSegment helper). 3 cases newly pass;
+  expected-failures.txt shrunk 423 → 420 (495/915). check.sh green; pushed 9724e3b.
+- **Next step:** triage remaining 420 urltestdata failures: path-merging
+  bugs (double-slash / `.` / `..` handling) and scheme-mismatch
+  edge cases; fix parser bugs before re-listing. Then split Parser.swift.
+- **Previously:** fixed explicit-scheme URL handling — absolute URLs now
   reset base components and skip the scheme-mismatch rejection (per spec).
   55 urltestdata cases newly pass; expected-failures.txt shrunk 478 → 423
   (492/915). check.sh green; pushed ca68999.
-- **Next step:** triage remaining 423 urltestdata failures — most are
-  path-merging bugs (double-slash / `.` / `..` handling) and scheme-mismatch
-  edge cases; fix parser bugs before re-listing. Then split Parser.swift.
 - **Blocked on:** nothing.
 
 ## M0 starting pass counts (2026-12-03)
