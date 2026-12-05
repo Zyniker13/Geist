@@ -9,9 +9,6 @@ urltestdata.json#6: href: got "http://foo.com/foo/bar", want "http://example.org
 urltestdata.json#9: expected parse, got failure (error: scheme-mismatch)
 urltestdata.json#10: href: got "http://f:21/foo/bar// b ?%20d%20#%20e", want "http://f:21/%20b%20?%20d%20#%20e"; pathname: got "/foo/bar// b ", want "/%20b%20"
 urltestdata.json#18: expected parse, got failure (error: invalid-port)
-urltestdata.json#31: expected parse, got failure (error: invalid-host)
-urltestdata.json#32: hash: got "#", want ""
-urltestdata.json#36: search: got "?", want ""
 urltestdata.json#37: expected parse, got failure (error: empty-host)
 urltestdata.json#39: expected parse, got failure (error: invalid-host)
 urltestdata.json#40: href: got "http://x/foo/bar", want "http://example.org/x"; origin: got "http://x", want "http://example.org"; host: got "x", want "example.org"; hostname: got "x", want "example.org"; pathname: got "/foo/bar", want "/x"
@@ -82,7 +79,6 @@ urltestdata.json#170: href: got "http://example.com/你好你好", want "http://
 urltestdata.json#171: href: got "http://example.com/‥/foo", want "http://example.com/%E2%80%A5/foo"; pathname: got "/‥/foo", want "/%E2%80%A5/foo"
 urltestdata.json#172: href: got "http://example.com/﻿/foo", want "http://example.com/%EF%BB%BF/foo"; pathname: got "/﻿/foo", want "/%EF%BB%BF/foo"
 urltestdata.json#173: href: got "http://example.com/‮/foo/‭/bar", want "http://example.com/%E2%80%AE/foo/%E2%80%AD/bar"; pathname: got "/‮/foo/‭/bar", want "/%E2%80%AE/foo/%E2%80%AD/bar"
-urltestdata.json#174: hash: got "#", want ""
 urltestdata.json#180: href: got "http://www/foo/%2E/html", want "http://www/foo/html"; pathname: got "/foo/%2E/html", want "/foo/html"
 urltestdata.json#183: href: got "http:///www.google.com/foo", want "http://www.google.com/foo"; origin: got "http://", want "http://www.google.com"; host: got "", want "www.google.com"; hostname: got "", want "www.google.com"; pathname: got "/www.google.com/foo", want "/foo"
 urltestdata.json#186: href: got "httpa:/", want "httpa://foo:80/"
@@ -129,8 +125,6 @@ urltestdata.json#327: expected parse, got failure (error: invalid-host)
 urltestdata.json#328: href: got "http:///", want "http://./"; origin: got "http://", want "http://."; host: got "", want "."; hostname: got "", want "."
 urltestdata.json#329: expected parse, got failure (error: invalid-host)
 urltestdata.json#330: href: got "h:", want "h://."; host: got "", want "."; hostname: got "", want "."
-urltestdata.json#350: href: got "test:test##", want "test:test#"; hash: got "##", want ""
-urltestdata.json#355: href: got "test:test?test##", want "test:test?test#"; hash: got "##", want ""
 urltestdata.json#356: expected parse, got failure (error: scheme-mismatch)
 urltestdata.json#357: expected parse, got failure (error: scheme-mismatch)
 urltestdata.json#358: href: got "http://%60%7B%7D:%60%7B%7D@h///`{}?`{}", want "http://%60%7B%7D:%60%7B%7D@h/%60%7B%7D?`{}"; pathname: got "///`{}", want "/%60%7B%7D"
@@ -307,7 +301,6 @@ urltestdata.json#701: href: got "non-special:/", want "non-special://[1:2::3]:80
 urltestdata.json#703: origin: got "null", want "https://example.com"
 urltestdata.json#704: origin: got "null", want "http://example.org:88"
 urltestdata.json#716: href: got "http://0X7F.0.0.0X7G", want "http://0x7f.0.0.0x7g/"; host: got "0X7F.0.0.0X7G", want "0x7f.0.0.0x7g"; hostname: got "0X7F.0.0.0X7G", want "0x7f.0.0.0x7g"; pathname: got "", want "/"
-urltestdata.json#721: search: got "?", want ""; hash: got "#", want ""
 urltestdata.json#734: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#735: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#736: expected parse, got failure (error: invalid-scheme)
@@ -337,15 +330,11 @@ urltestdata.json#798: expected parse, got failure (error: invalid-host)
 urltestdata.json#800: expected failure but parsed: http://foo.0x
 urltestdata.json#803: expected failure but parsed: https://y
 urltestdata.json#804: href: got "https://x/\0y", want "https://x/%00y"; pathname: got "/\0y", want "/%00y"
-urltestdata.json#806: search: got "?", want ""
 urltestdata.json#808: href: got "https://x/￿y", want "https://x/%EF%BF%BFy"; pathname: got "/￿y", want "/%EF%BF%BFy"
-urltestdata.json#810: search: got "?", want ""
 urltestdata.json#811: href: got "non-special:\0y", want "non-special:%00y"; pathname: got "\0y", want "%00y"
 urltestdata.json#812: href: got "non-special:x/\0y", want "non-special:x/%00y"; pathname: got "x/\0y", want "x/%00y"
-urltestdata.json#814: search: got "?", want ""
 urltestdata.json#815: href: got "non-special:￿y", want "non-special:%EF%BF%BFy"; pathname: got "￿y", want "%EF%BF%BFy"
 urltestdata.json#816: href: got "non-special:x/￿y", want "non-special:x/%EF%BF%BFy"; pathname: got "x/￿y", want "x/%EF%BF%BFy"
-urltestdata.json#818: search: got "?", want ""
 urltestdata.json#820: href: got "https://example.com/\"quoted\"", want "https://example.com/%22quoted%22"; pathname: got "/\"quoted\"", want "/%22quoted%22"
 urltestdata.json#821: expected parse, got failure (error: invalid-host)
 urltestdata.json#824: expected parse, got failure (error: invalid-host)

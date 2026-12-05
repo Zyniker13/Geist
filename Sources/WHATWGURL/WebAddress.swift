@@ -81,11 +81,17 @@ public struct WebAddress: Hashable, Sendable {
     /// The query, without the leading `?`; empty when there is no query.
     public var query: String { url.query ?? "" }
     /// The query with its leading `?`; empty string when there is no query.
-    public var search: String { url.query == nil ? "" : "?" + (url.query ?? "") }
+    public var search: String {
+        guard let q = url.query, !q.isEmpty else { return "" }
+        return "?" + q
+    }
     /// The fragment, without the leading `#`; empty when there is none.
     public var fragment: String { url.fragment ?? "" }
     /// The fragment with its leading `#`; empty string when there is none.
-    public var hash: String { url.fragment == nil ? "" : "#" + (url.fragment ?? "") }
+    public var hash: String {
+        guard let f = url.fragment, !f.isEmpty else { return "" }
+        return "#" + f
+    }
     /// True for the special schemes (http, https, ftp, file, ws, wss).
     public var isSpecial: Bool { url.isSpecial }
     /// True when the scheme is `file`.
