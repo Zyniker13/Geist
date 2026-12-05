@@ -1,19 +1,12 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** path segments now percent-encoded with the path set; dot-segments (`.`/`..`) normalized in flushPathSegment; non-special opaque paths copied verbatim. 527/915 urltestdata pass (21 listed cases dropped). All suites green. check.sh OK; pushed 068846a. Previous: search/hash getters return "" when query/fragment is null
-  or empty (per spec), fixing #31/#32/#36 and 8 more cases. Expected-failures
-  shrunk 420 → 409; 506/915 passing. check.sh green; pushed 2d35060.
-- **Next step:** fix the remaining ~388 listed failures — forbidden-host rejection (#3/#5/#39), empty-host (#37), base-component reuse (#40/#41), scheme-mismatch (#9). Prune expected-failures.txt each step.
-  failures (#9 scheme-mismatch, #37 empty-host, #39 invalid-host) then
-  path/%-encoding bugs; prune expected-failures.txt each step.
-- **Previously:** fixed explicit-scheme URL handling — absolute URLs now
-  reset base components and skip the scheme-mismatch rejection (per spec).
-  55 urltestdata cases newly pass; expected-failures.txt shrunk 478 → 423
-  (492/915). check.sh green; pushed ca68999.
+- **Last done:** forbidden-host check now set in .host/.hostname states per spec; 5 listed cases now pass (dropped from expected-failures.txt). 532/915 urltestdata pass. check.sh OK; pushed 1ca32d6.
+- **Next step:** fix scheme-mismatch (#9), empty-host (#37), invalid-host (#39), base-component reuse (#40/#41). Prune expected-failures.txt each step.
 - **Blocked on:** nothing.
 
-- 2026-12-05: path segments now percent-encoded with the path set; dot-segments (. and ..) normalized in flushPathSegment; non-special opaque paths copied verbatim. 527/915 urltestdata pass (21 listed cases now pass, dropped). CI check pending.
+- 2026-12-05: forbidden-host fix; 532/915 passing; pushed 1ca32d6.
+
 ## M0 starting pass counts (2026-12-03)
 
 Baseline recorded at M0 completion; the harness fails on any
