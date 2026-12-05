@@ -139,13 +139,20 @@ enum Parser {
         }
 
         func flushPathSegment() {
-            url.path.append(buffer)
+            // For non-special URLs (opaque paths), the buffer is copied verbatim —
+            // opaque paths are not percent-encoded per the URL Standard. For special
+            // URLs, encode with the path percent-encode set.
+            let seg = url.isSpecial ? PercentEncode.encode(buffer, using: .path) : buffer
             buffer = ""
-            if let last = url.path.last, last == ".." {
-                url.path.removeLast()
-            } else if let last = url.path.last, last == "." {
-                url.path.removeLast()
+            if seg == "." { return }
+            if seg == ".." {
+                // Pop the last segment (the parent); the ".." itself is discarded.
+                if !url.path.isEmpty && url.path.last != "" {
+                    url.path.removeLast()
+                }
+                return
             }
+            url.path.append(seg)
         }
 
         parseLoop: while true {
