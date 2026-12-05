@@ -595,18 +595,14 @@ enum Parser {
                     state = .authority
                     buffer = ""
                 } else {
-                    if baseParsed != nil {
-                        url.path = [baseParsed!.path.first ?? ""]
+                    if let b = baseParsed {
+                        url.username = b.username
+                        url.password = b.password
+                        url.host = b.host
+                        url.port = b.port
                     }
                     state = .path
-                    if c() == nil {
-                        url.path.append("")
-                        break parseLoop
-                    }
-                    if c() != "?" && c() != "#" {
-                        buffer = String(c()!)
-                    }
-                    advance()
+                    // Do not advance; re-read c in path state (per spec, decrease pointer by 1).
                 }
 
             case .path:
