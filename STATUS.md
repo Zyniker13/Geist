@@ -13,6 +13,7 @@
   (492/915). check.sh green; pushed ca68999.
 - **Blocked on:** nothing.
 
+- 2026-12-05: path segments now percent-encoded with the path set; dot-segments (. and ..) normalized in flushPathSegment; non-special opaque paths copied verbatim. 527/915 urltestdata pass (21 listed cases now pass, dropped). CI check pending.
 ## M0 starting pass counts (2026-12-03)
 
 Baseline recorded at M0 completion; the harness fails on any
