@@ -138,6 +138,16 @@ enum Parser {
             return (nil, "empty-input")
         }
 
+        func flushPathSegment() {
+            url.path.append(buffer)
+            buffer = ""
+            if let last = url.path.last, last == ".." {
+                url.path.removeLast()
+            } else if let last = url.path.last, last == "." {
+                url.path.removeLast()
+            }
+        }
+
         parseLoop: while true {
             let ch = c()
 
@@ -598,24 +608,15 @@ enum Parser {
             case .path:
                 if let ch, ch == "/" || ch == "\\" {
                     // Flush buffer (even if empty) to end the current segment.
-                    url.path.append(buffer)
-                    buffer = ""
-                    // Remove last segment if it's ".." or ".".
-                    if let last = url.path.last, last == ".." {
-                        url.path.removeLast()
-                    } else if let last = url.path.last, last == "." {
-                        url.path.removeLast()
-                    }
+                    flushPathSegment()
                     advance()
                 } else if ch == "?" {
-                    url.path.append(buffer)
-                    buffer = ""
+                    flushPathSegment()
                     url.query = ""
                     state = .query
                     advance()
                 } else if ch == "#" {
-                    url.path.append(buffer)
-                    buffer = ""
+                    flushPathSegment()
                     url.fragment = ""
                     state = .fragment
                     advance()
@@ -624,8 +625,7 @@ enum Parser {
                     advance()
                 } else {
                     // EOF: flush buffer.
-                    url.path.append(buffer)
-                    buffer = ""
+                    flushPathSegment()
                     break parseLoop
                 }
 
