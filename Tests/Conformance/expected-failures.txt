@@ -48,12 +48,9 @@ toascii.json#79: got nil, want "xn--15b8c.com"
 toascii.json#80: got nil, want "xn--zca.com"
 toascii.json#81: got nil, want "xn--zca.foo.com"
 toascii.json#86: got nil, want "xn--fo-3ja.bar.com"
-urltestdata.json#0: expected parse, got failure (error: invalid-host)
 urltestdata.json#4: href: got "non-special:/x", want "non-special://test@test/x"
 urltestdata.json#5: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#6: href: got "http://foo.com/foo/bar", want "http://example.org/foo/foo.com"; origin: got "http://foo.com", want "http://example.org"; host: got "foo.com", want "example.org"; hostname: got "foo.com", want "example.org"; pathname: got "/foo/bar", want "/foo/foo.com"
-urltestdata.json#9: expected parse, got failure (error: scheme-mismatch)
-urltestdata.json#18: expected parse, got failure (error: invalid-port)
 urltestdata.json#41: href: got "http://example.org/foo/bar//x/hello", want "http://x/hello"; origin: got "http://example.org", want "http://x"; host: got "example.org", want "x"; hostname: got "example.org", want "x"; pathname: got "/foo/bar//x/hello", want "/hello"
 urltestdata.json#44: expected parse, got failure (error: scheme-mismatch)
 urltestdata.json#46: expected parse, got failure (error: invalid-host)
@@ -105,8 +102,6 @@ urltestdata.json#149: href: got "http://example.com/foo/%2e", want "http://examp
 urltestdata.json#151: href: got "http://example.com/foo/%2e./%2e%2e/.%2e/%2e.bar", want "http://example.com/%2e.bar"; pathname: got "/foo/%2e./%2e%2e/.%2e/%2e.bar", want "/%2e.bar"
 urltestdata.json#152: href: got "http://example.com////..", want "http://example.com//"; pathname: got "////..", want "//"
 urltestdata.json#153: href: got "http://example.com/foo/bar//..", want "http://example.com/foo/"; pathname: got "/foo/bar//..", want "/foo/"
-urltestdata.json#162: href: got "http://example.com/foo\t%91", want "http://example.com/foo%C2%91%91"; pathname: got "/foo\t%91", want "/foo%C2%91%91"
-urltestdata.json#166: href: got "http://example.com/foo\tbar", want "http://example.com/foobar"; pathname: got "/foo\tbar", want "/foobar"
 urltestdata.json#180: href: got "http://www/foo/%2E/html", want "http://www/foo/html"; pathname: got "/foo/%2E/html", want "/foo/html"
 urltestdata.json#183: href: got "http:///www.google.com/foo", want "http://www.google.com/foo"; origin: got "http://", want "http://www.google.com"; host: got "", want "www.google.com"; hostname: got "", want "www.google.com"; pathname: got "/www.google.com/foo", want "/foo"
 urltestdata.json#186: href: got "httpa:/", want "httpa://foo:80/"
@@ -117,7 +112,6 @@ urltestdata.json#225: href: got "https://example.com/aaa/bbb/%2e%2e?query", want
 urltestdata.json#265: href: got "http://www.example2.com/test", want "http://www.example2.com/"; pathname: got "/test", want "/"
 urltestdata.json#266: expected parse, got failure (error: scheme-mismatch)
 urltestdata.json#268: expected parse, got failure (error: scheme-mismatch)
-urltestdata.json#274: href: got "javascript:alert(\t 1 \n\r)", want "javascript:alert( 1 )"; pathname: got "alert(\t 1 \n\r)", want "alert( 1 )"
 urltestdata.json#275: href: got "javascript:alert(\" \u{01} β \")", want "javascript:alert(\" %01 %CE%B2 \")"; pathname: got "alert(\" \u{01} β \")", want "alert(\" %01 %CE%B2 \")"
 urltestdata.json#276: href: got "http:////////user:@google.com:99?foo", want "http://user@google.com:99/?foo"; origin: got "http://", want "http://google.com:99"; username: got "", want "user"; host: got "", want "google.com:99"; hostname: got "", want "google.com"; port: got "", want "99"; pathname: got "//////user:@google.com:99", want "/"
 urltestdata.json#277: href: got "http://ExAmPlE.CoM/", want "http://example.com/"; origin: got "http://ExAmPlE.CoM", want "http://example.com"; host: got "ExAmPlE.CoM", want "example.com"; hostname: got "ExAmPlE.CoM", want "example.com"
@@ -173,13 +167,9 @@ urltestdata.json#410: expected failure but parsed: sc:/b/
 urltestdata.json#414: expected parse, got failure (error: invalid-host)
 urltestdata.json#415: expected parse, got failure (error: invalid-host)
 urltestdata.json#416: expected parse, got failure (error: invalid-host)
-urltestdata.json#455: expected parse, got failure (error: invalid-host)
-urltestdata.json#456: expected parse, got failure (error: invalid-host)
-urltestdata.json#457: expected parse, got failure (error: invalid-host)
 urltestdata.json#505: expected parse, got failure (error: invalid-host)
 urltestdata.json#510: expected parse, got failure (error: invalid-host)
 urltestdata.json#511: expected parse, got failure (error: invalid-host)
-urltestdata.json#515: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#517: searchParams: got "?a=b&c=d", want "%3Fa=b&c=d"
 urltestdata.json#518: expected parse, got failure (error: empty-host)
 urltestdata.json#521: searchParams: got "qux", want "qux="
@@ -413,8 +403,6 @@ urltestdata.json#902: href: got "non-special:/a/b", want "non-special://host/a\\
 urltestdata.json#903: href: got "foo:/\\a", want "foo://foo/\\a"
 urltestdata.json#904: href: got "foo:/\\/a", want "foo://foo/\\/a"
 urltestdata.json#905: href: got "foo:/\\/a", want "foo://foo/\\\\a"; pathname: got "/\\/a", want "/\\\\a"
-urltestdata.json#908: href: got "data:text/plain,test#%00%01%09%0A%0D%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9", want "data:text/plain,test#%00%01%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9"; hash: got "#%00%01%09%0A%0D%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9", want "#%00%01%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9"
-urltestdata.json#909: href: got "about:blank#%00%01%09%0A%0D%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9", want "about:blank#%00%01%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9"; hash: got "#%00%01%09%0A%0D%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9", want "#%00%01%1F%20!%22#$%&\'()*+,-./09:;%3C=%3E?@AZ[\\]^_%60az{|}~%7F%C2%80%C2%81%C3%89%C3%A9"
 urltestdata.json#910: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#911: href: got "git:??q2", want "git://host?q2"; search: got "??q2", want "?q2"
 urltestdata.json#912: href: got "git:?q##h", want "git://host?q#h"; hash: got "##h", want "#h"

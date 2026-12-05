@@ -102,8 +102,10 @@ enum Parser {
         // Use the base URL's internal form directly.
         let baseParsed: ParsedURL? = base?.url
 
-        // Remove the leading and trailing C0 control or space from input.
+        // Remove all tab (0x09), LF (0x0A) and CR (0x0D) from the input.
         var chars = Array(input)
+        chars.removeAll { $0 == "\t" || $0 == "\n" || $0 == "\r" }
+        // Remove the leading and trailing C0 control or space from input.
         while let f = chars.first, isC0ControlOrSpace(f) { chars.removeFirst() }
         while let l = chars.last, isC0ControlOrSpace(l) { chars.removeLast() }
 
