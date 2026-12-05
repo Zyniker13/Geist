@@ -1,10 +1,10 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** STATUS — reverted DUMP_FAILS instrumentation, sorted expected-failures.txt (456 entries); CI green; pushed e61b9f9. Previous: search/hash getters return "" when query/fragment is null
+- **Last done:** path segments now percent-encoded with the path set; dot-segments (`.`/`..`) normalized in flushPathSegment; non-special opaque paths copied verbatim. 527/915 urltestdata pass (21 listed cases dropped). All suites green. check.sh OK; pushed 068846a. Previous: search/hash getters return "" when query/fragment is null
   or empty (per spec), fixing #31/#32/#36 and 8 more cases. Expected-failures
   shrunk 420 → 409; 506/915 passing. check.sh green; pushed 2d35060.
-- **Next step:** fix next cluster of failures (~409): expected-parse
+- **Next step:** fix the remaining ~388 listed failures — forbidden-host rejection (#3/#5/#39), empty-host (#37), base-component reuse (#40/#41), scheme-mismatch (#9). Prune expected-failures.txt each step.
   failures (#9 scheme-mismatch, #37 empty-host, #39 invalid-host) then
   path/%-encoding bugs; prune expected-failures.txt each step.
 - **Previously:** fixed explicit-scheme URL handling — absolute URLs now
