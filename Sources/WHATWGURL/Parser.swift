@@ -588,10 +588,16 @@ enum Parser {
 
             case .relativeSlash:
                 if url.isSpecial && (c() == "/" || c() == "\\") {
-                    state = .authority
-                    buffer = ""
-                    advance()
+                    url.path = []
+                    if pointer + 1 < chars.count && (chars[pointer + 1] == "/" || chars[pointer + 1] == "\\") {
+                        state = .authority
+                        buffer = ""
+                        advance()
+                    } else {
+                        state = .path
+                    }
                 } else if url.isSpecial {
+                    url.path = []
                     state = .authority
                     buffer = ""
                 } else {

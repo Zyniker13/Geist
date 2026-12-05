@@ -54,9 +54,6 @@ urltestdata.json#5: expected parse, got failure (error: forbidden-host-code-poin
 urltestdata.json#6: href: got "http://foo.com/foo/bar", want "http://example.org/foo/foo.com"; origin: got "http://foo.com", want "http://example.org"; host: got "foo.com", want "example.org"; hostname: got "foo.com", want "example.org"; pathname: got "/foo/bar", want "/foo/foo.com"
 urltestdata.json#9: expected parse, got failure (error: scheme-mismatch)
 urltestdata.json#18: expected parse, got failure (error: invalid-port)
-urltestdata.json#37: expected parse, got failure (error: empty-host)
-urltestdata.json#39: expected parse, got failure (error: invalid-host)
-urltestdata.json#40: href: got "http://x/foo/bar", want "http://example.org/x"; origin: got "http://x", want "http://example.org"; host: got "x", want "example.org"; hostname: got "x", want "example.org"; pathname: got "/foo/bar", want "/x"
 urltestdata.json#41: href: got "http://example.org/foo/bar//x/hello", want "http://x/hello"; origin: got "http://example.org", want "http://x"; host: got "example.org", want "x"; hostname: got "example.org", want "x"; pathname: got "/foo/bar//x/hello", want "/hello"
 urltestdata.json#44: expected parse, got failure (error: scheme-mismatch)
 urltestdata.json#46: expected parse, got failure (error: invalid-host)
@@ -77,10 +74,6 @@ urltestdata.json#85: expected failure but parsed: file:////example:test/
 urltestdata.json#86: expected failure but parsed: file:////example%/
 urltestdata.json#87: expected failure but parsed: file:////[example]/
 urltestdata.json#95: href: got "http://example.com/foo/bar//", want "http://example.org/foo/example.com/"; origin: got "http://example.com", want "http://example.org"; host: got "example.com", want "example.org"; hostname: got "example.com", want "example.org"; pathname: got "/foo/bar//", want "/foo/example.com/"
-urltestdata.json#106: href: got "http://a/foo/bar//b/c", want "http://example.org/a/b/c"; origin: got "http://a", want "http://example.org"; host: got "a", want "example.org"; hostname: got "a", want "example.org"; pathname: got "/foo/bar//b/c", want "/a/b/c"
-urltestdata.json#107: href: got "http://a/foo/bar// /c", want "http://example.org/a/%20/c"; origin: got "http://a", want "http://example.org"; host: got "a", want "example.org"; hostname: got "a", want "example.org"; pathname: got "/foo/bar// /c", want "/a/%20/c"
-urltestdata.json#108: expected parse, got failure (error: invalid-host)
-urltestdata.json#109: href: got "http://a/foo/bar//%2f/c", want "http://example.org/a/%2f/c"; origin: got "http://a", want "http://example.org"; host: got "a", want "example.org"; hostname: got "a", want "example.org"; pathname: got "/foo/bar//%2f/c", want "/a/%2f/c"
 urltestdata.json#113: expected parse, got failure (error: scheme-mismatch)
 urltestdata.json#114: href: got "file://///tmp/mock/path/c:/foo/bar.html", want "file:///c:/foo/bar.html"; pathname: got "///tmp/mock/path/c:/foo/bar.html", want "/c:/foo/bar.html"
 urltestdata.json#115: href: got "file://///tmp/mock/path/c|////foo/bar.html", want "file:///c:////foo/bar.html"; pathname: got "///tmp/mock/path/c|////foo/bar.html", want "/c:////foo/bar.html"
@@ -121,8 +114,6 @@ urltestdata.json#187: expected failure but parsed: http://foo:-80/
 urltestdata.json#192: href: got "gopher:/", want "gopher://foo:70/"
 urltestdata.json#193: href: got "gopher:/", want "gopher://foo:443/"
 urltestdata.json#225: href: got "https://example.com/aaa/bbb/%2e%2e?query", want "https://example.com/aaa/?query"; pathname: got "/aaa/bbb/%2e%2e", want "/aaa/"
-urltestdata.json#254: expected parse, got failure (error: empty-host)
-urltestdata.json#255: href: got "http://test.txt/test", want "http://www.example.com/test.txt"; origin: got "http://test.txt", want "http://www.example.com"; host: got "test.txt", want "www.example.com"; hostname: got "test.txt", want "www.example.com"; pathname: got "/test", want "/test.txt"
 urltestdata.json#265: href: got "http://www.example2.com/test", want "http://www.example2.com/"; pathname: got "/test", want "/"
 urltestdata.json#266: expected parse, got failure (error: scheme-mismatch)
 urltestdata.json#268: expected parse, got failure (error: scheme-mismatch)
@@ -155,8 +146,6 @@ urltestdata.json#330: href: got "h:", want "h://."; host: got "", want "."; host
 urltestdata.json#356: expected parse, got failure (error: scheme-mismatch)
 urltestdata.json#357: expected parse, got failure (error: scheme-mismatch)
 urltestdata.json#360: href: got "notspecial:/?\'", want "notspecial://host/?\'"
-urltestdata.json#361: href: got "http://user@some/smth//path", want "http://user@example.org/some/path"; origin: got "http://some", want "http://example.org"; host: got "some", want "example.org"; hostname: got "some", want "example.org"; pathname: got "/smth//path", want "/some/path"
-urltestdata.json#363: href: got "http://user:pass@some:21/smth//path", want "http://user:pass@example.org:21/some/path"; origin: got "http://some:21", want "http://example.org:21"; host: got "some:21", want "example.org:21"; hostname: got "some", want "example.org"; pathname: got "/smth//path", want "/some/path"
 urltestdata.json#366: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#367: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#368: expected parse, got failure (error: invalid-scheme)
