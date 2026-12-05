@@ -142,4 +142,10 @@ func runSuite(
     }
 
     print("[conformance] \(name): \(passed) passed, \(failed) failed, \(unexpectedPass) unexpected-pass, \(unexpectedFail) unexpected-fail (of \(cases.count))")
+
+    if ProcessInfo.processInfo.environment["DUMP_FAILURES"] != nil {
+        for c in cases where !c.passed {
+            print("FAIL \(c.key): \(c.detail)")
+        }
+    }
 }
