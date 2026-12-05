@@ -71,6 +71,14 @@ enum Serializer {
     /// leading `/`; the parser stores the first segment as `""` for them, so
     /// joining with `/` reproduces it.
     static func path(_ url: ParsedURL) -> String {
+        if url.isSpecial {
+            // Special URLs always have a leading "/". The parser stores the
+            // first segment as "", so joining with "/" and prepending the
+            // slash reproduces the spec shape (empty path -> "/").
+            guard let first = url.path.first else { return "/" }
+            let rest = url.path.dropFirst().joined(separator: "/")
+            return "/" + rest
+        }
         return url.path.joined(separator: "/")
     }
 }

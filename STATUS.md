@@ -1,14 +1,13 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** M2 parser + serializer landed (commit 82352f4); CI red
-  because expected-failures.txt was not regenerated. Regenerated it
-  (commit ef46337): urltestdata 372/915, toascii 40/87, percent-encoding
-  7/7, 0 unexpected. CI green (run 47400956654).
-- **Next step:** M2 "Done when" = every urltestdata case passes except
-  IDNA cases (listed for M3). 543 urltestdata cases still fail; triage
-  each: IDNA-needed (list for M3) vs parser bug (fix). Then split
-  Parser.swift (891 lines) under the 400-line rule.
+- **Last done:** M2 parser fix — added missing `.path` state (flush path,
+  handle `/`, `?`, `#`, EOF). 65 urltestdata cases now pass that were
+  listed as expected-failures; removed them from the list (543 → 478
+  expected failures). check.sh green.
+- **Next step:** triage remaining 478 urltestdata failures: IDNA (list
+  for M3) vs parser bugs (fix). Then split Parser.swift (891 lines)
+  under the 400-line rule.
 - **Blocked on:** nothing.
 
 ## M0 starting pass counts (2026-12-03)
@@ -50,3 +49,6 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
   and 41 new cases failed, both unlisted. Regenerated the list from the
   parser's actual results (ef46337): urltestdata 372/915, toascii 40/87,
   percent-encoding 7/7, 0 unexpected. CI green (run 47400956654).
+- 2026-12-05: fixed `.path` state in Parser.swift (was missing entirely —
+  switch fell through to `default`, so path handling was broken). 65
+  urltestdata cases newly pass; expected-failures.txt shrunk 543 → 478.

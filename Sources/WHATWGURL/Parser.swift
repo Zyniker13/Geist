@@ -36,6 +36,17 @@ struct ParsedURL: Sendable, Hashable {
         default: return true
         }
     }
+
+    /// "Shorten" the path (URL Standard): remove the last item, and if the
+    /// path is still non-empty and its last item is the empty string, remove
+    /// that too. Used by the relative state to drop the base's last segment.
+    mutating func shortenPath() {
+        guard !path.isEmpty else { return }
+        path.removeLast()
+        if !path.isEmpty, path.last == "" {
+            path.removeLast()
+        }
+    }
 }
 
 /// The host of a parsed URL.
@@ -58,7 +69,6 @@ enum ParserState: Sendable {
     case hostname
     case hostPortStart
     case hostPort
-    case pathStart
     case path
     case file
     case fileSlash
@@ -182,36 +192,37 @@ enum Parser {
                         advance()
                     }
                 } else {
-                    return (nil, "invalid-scheme")
+                    // Not a scheme char and not ":".
+                    // Per spec: set buffer to empty, state to no scheme,
+                    // and start over from the first code point in input.
+                    buffer = ""
+                    state = .noScheme
+                    pointer = 0
                 }
 
             case .noScheme:
-                if let b = baseParsed, b.isSpecial {
-                    state = .specialRelativeOrAuthority
-                    continue
+                // No-scheme state (URL Standard).
+                if baseParsed == nil || (baseParsed?.isCannotBeABase == true && ch != "#") {
+                    // missing-scheme-non-relative-URL: return failure.
+                    return (nil, "missing-scheme")
                 }
-                // Fall through: treat as relative.
-                if let ch, ch == "/" {
-                    state = .relativeSlash
-                    continue
-                }
-                if let ch, ch == "\\" {
-                    state = .relativeSlash
-                    continue
-                }
-                if let ch, ch == "?" {
-                    url.query = ""
-                    state = .query
-                    continue
-                }
-                if let ch, ch == "#" {
+                if let b = baseParsed, b.isCannotBeABase {
+                    // base has an opaque path and c is "#".
+                    url.scheme = b.scheme
+                    url.path = b.path
+                    url.query = b.query
                     url.fragment = ""
                     state = .fragment
-                    continue
+                    advance()
+                } else if let b = baseParsed, b.scheme == "file" {
+                    // base's scheme is "file": go to file state, re-read c.
+                    state = .file
+                    // decrease pointer by 1 (re-read c): do not advance.
+                } else {
+                    // base's scheme is not "file": go to relative state, re-read c.
+                    state = .relative
+                    // decrease pointer by 1 (re-read c): do not advance.
                 }
-                // Otherwise: path.
-                state = .path
-                continue
 
             case .specialRelativeOrAuthority:
                 if ch == "/" && pointer + 1 < chars.count && chars[pointer + 1] == "/" {
@@ -464,76 +475,6 @@ enum Parser {
                     return (nil, "invalid-port")
                 }
 
-            case .pathStart:
-                if url.isSpecial {
-                    if ch == nil {
-                        url.path.append("")
-                        break parseLoop
-                    }
-                    if ch == "?" {
-                        url.query = ""
-                        state = .query
-                        advance()
-                    } else if ch == "#" {
-                        url.fragment = ""
-                        state = .fragment
-                        advance()
-                    } else {
-                        state = .path
-                        advance()
-                    }
-                } else if ch == "?" {
-                    url.query = ""
-                    state = .query
-                    advance()
-                } else if ch == "#" {
-                    url.fragment = ""
-                    state = .fragment
-                    advance()
-                } else if let ch {
-                    state = .path
-                    if ch != "/" && ch != "\\" {
-                        buffer = String(ch)
-                    }
-                    advance()
-                } else {
-                    break parseLoop
-                }
-
-            case .path:
-                if let ch, ch == "/" || ch == "\\" {
-                    // Flush buffer (even if empty) to end the current segment.
-                    url.path.append(buffer)
-                    buffer = ""
-                    // Remove last segment if it's ".." or ".".
-                    if let last = url.path.last, last == ".." {
-                        url.path.removeLast()
-                    } else if let last = url.path.last, last == "." {
-                        url.path.removeLast()
-                    }
-                    advance()
-                } else if ch == "?" {
-                    url.path.append(buffer)
-                    buffer = ""
-                    url.query = ""
-                    state = .query
-                    advance()
-                } else if ch == "#" {
-                    url.path.append(buffer)
-                    buffer = ""
-                    url.fragment = ""
-                    state = .fragment
-                    advance()
-                } else if let ch {
-                    buffer.append(ch)
-                    advance()
-                } else {
-                    // EOF: flush buffer.
-                    url.path.append(buffer)
-                    buffer = ""
-                    break parseLoop
-                }
-
             case .file:
                 if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
                     if url.isSpecial && (buffer == "localhost" || buffer == "LOCALHOST") {
@@ -653,41 +594,71 @@ enum Parser {
                     advance()
                 }
 
-            case .relative:
+            case .path:
                 if let ch, ch == "/" || ch == "\\" {
-                    if !buffer.isEmpty {
-                        url.path.append(buffer)
-                    }
-                    url.path.append("")
+                    // Flush buffer (even if empty) to end the current segment.
+                    url.path.append(buffer)
                     buffer = ""
+                    // Remove last segment if it's ".." or ".".
+                    if let last = url.path.last, last == ".." {
+                        url.path.removeLast()
+                    } else if let last = url.path.last, last == "." {
+                        url.path.removeLast()
+                    }
                     advance()
                 } else if ch == "?" {
-                    if !buffer.isEmpty {
-                        url.path.append(buffer)
-                    }
+                    url.path.append(buffer)
                     buffer = ""
                     url.query = ""
                     state = .query
                     advance()
                 } else if ch == "#" {
-                    if !buffer.isEmpty {
-                        url.path.append(buffer)
-                    }
+                    url.path.append(buffer)
                     buffer = ""
                     url.fragment = ""
                     state = .fragment
                     advance()
                 } else if let ch {
-                    if !buffer.isEmpty {
-                        url.path.append(buffer)
-                    }
-                    buffer = String(ch)
+                    buffer.append(ch)
                     advance()
                 } else {
-                    if !buffer.isEmpty {
-                        url.path.append(buffer)
-                    }
+                    // EOF: flush buffer.
+                    url.path.append(buffer)
                     buffer = ""
+                    break parseLoop
+                }
+
+            case .relative:
+                // Relative state (URL Standard).
+                // Assert: base's scheme is not "file".
+                // Set url's scheme to base's scheme (already done at entry).
+                if let ch, ch == "/" || (url.isSpecial && ch == "\\") {
+                    // Set state to relative slash state.
+                    state = .relativeSlash
+                } else if let ch, ch == "?" {
+                    // Set url's query to the empty string, and state to query state.
+                    url.query = ""
+                    state = .query
+                    advance()
+                } else if let ch, ch == "#" {
+                    // Set url's fragment to the empty string and state to fragment state.
+                    url.fragment = ""
+                    state = .fragment
+                    advance()
+                } else if let ch {
+                    // c is not EOF:
+                    // Set url's query to null.
+                    url.query = nil
+                    // Shorten url's path (remove last item).
+                    if !url.path.isEmpty {
+                        url.path.removeLast()
+                    }
+                    // Set state to path state and decrease pointer by 1.
+                    // In this implementation, "decrease pointer by 1" means
+                    // do not advance (the loop has no auto-increment).
+                    state = .path
+                } else {
+                    // c is EOF: do nothing.
                     break parseLoop
                 }
 
