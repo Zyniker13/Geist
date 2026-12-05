@@ -1,12 +1,12 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** relative-slash non-special else-branch per spec (keep components, re-read current char; no more manual advance). 532/915 urltestdata pass. check.sh OK; pushed 410ed9d.
-- **Next step:** fix scheme-mismatch (#9), empty-host (#37), invalid-host (#39), base-component reuse (#40/#41). Prune expected-failures.txt each step.
+- **Last done:** relative-slash non-special else-branch per spec (keep components, re-read current char; no more manual advance). 543/915 urltestdata pass. check.sh OK; pushed c686889.
+- **Next step:** #9 (tab strip in pathname), #59/#60 (non-special slash-path run), #44 (empty host/path), #113 (ssh missing host), #40 (pathname mismatch). Prune expected-failures.txt each step.
 - **Blocked on:** nothing.
 
 - 2026-12-05: forbidden-host fix; 532/915 passing; pushed 1ca32d6.
-- 2026-12-05: relative-slash spec fix; 532/915 (unchanged); pushed 410ed9d; CI 47537299567 queued.
+- 2026-12-05: relative-slash special-branch fix; 543/915 passing; pushed c686889 (CI 47551373091 green).
 
 ## M0 starting pass counts (2026-12-03)
 
