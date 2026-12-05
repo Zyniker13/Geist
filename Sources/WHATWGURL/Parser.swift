@@ -159,10 +159,11 @@ enum Parser {
                     advance()
                 } else if ch == ":" {
                     let lower = buffer.lowercased()
-                    if baseParsed != nil && lower != baseParsed!.scheme {
-                        return (nil, "scheme-mismatch")
-                    }
+                    // An explicit scheme means the URL is absolute:
+                    // reset from any inherited base components.
+                    url = ParsedURL()
                     url.scheme = lower
+                    url.isCannotBeABase = false
                     if isSpecialScheme(lower) {
                         url.isSpecial = true
                         if lower == "file" {
