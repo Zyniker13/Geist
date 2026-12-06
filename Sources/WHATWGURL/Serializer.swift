@@ -13,7 +13,9 @@ enum Serializer {
     /// Serialize `url` to its `href` form.
     static func serialize(_ url: ParsedURL) -> String {
         var s = url.scheme + ":"
-        if url.isSpecial {
+        let hasAuthority = url.isSpecial || url.host != .empty
+            || !url.username.isEmpty || !url.password.isEmpty
+        if hasAuthority {
             s += "//"
             if !url.username.isEmpty || !url.password.isEmpty {
                 s += url.username
