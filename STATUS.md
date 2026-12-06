@@ -90,3 +90,4 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
   before any state-flow change.
 - 2026-12-06 (cont.): discarded a working-copy Parser.swift edit (explicit file: -> .file) that gave 601/314 with 3 unlisted unexpected-fail; reverted. Baseline confirmed 604/311, 0 unexpected. The file:// explicit-branch rewrite needs per-fixture probing before any state-flow change; one-turn tweaks keep regressing it.
 - 2026-12-06: route explicit file: URLs through file/fileSlash states (not authority). Baseline unchanged 604/311, 0 unexpected. File:// cluster still open.
+- 2026-12-06 (cont.): full suite 7/7 percent-encoding, 40/47 toascii (IDNA, M3), 604/311 urltestdata; file flow routed and verified non-regressing. File:// cluster (#114-137, #551-563) still open — next step is a full spec-grounded .file/.fileSlash rewrite, with per-fixture probing before touching it.
