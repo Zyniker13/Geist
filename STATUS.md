@@ -88,3 +88,4 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
   branch + `.file` state needs per-fixture verification and is not a safe
   one-turn edit. Continue with per-fixture probing of #114/#118/#119/#125/#126
   before any state-flow change.
+- 2026-12-06 (cont.): discarded a working-copy Parser.swift edit (explicit file: -> .file) that gave 601/314 with 3 unlisted unexpected-fail; reverted. Baseline confirmed 604/311, 0 unexpected. The file:// explicit-branch rewrite needs per-fixture probing before any state-flow change; one-turn tweaks keep regressing it.
