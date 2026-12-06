@@ -542,27 +542,15 @@ enum Parser {
 
             case .fileHost:
                 if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
-                    if !buffer.isEmpty && buffer.count == 1
-                        && buffer.first!.isASCIILetter
-                        && pointer + 1 < chars.count
-                        && chars[pointer + 1] == "|" {
-                        buffer.append(":")
-                        pointer += 1
-                        url.path.append(buffer)
-                        buffer = ""
-                        state = .path
-                    } else if !buffer.isEmpty {
+                    if !buffer.isEmpty {
                         if url.isSpecial && (buffer == "localhost" || buffer == "LOCALHOST") {
                             buffer = ""
                         }
                         url.host = .domain(buffer)
                         buffer = ""
-                        state = .path
-                        url.path.append("")
-                    } else {
-                        state = .path
-                        url.path.append("")
                     }
+                    state = .path
+                    url.path.append("")
                     if ch == "?" {
                         url.query = ""
                         state = .query
@@ -570,6 +558,12 @@ enum Parser {
                         url.fragment = ""
                         state = .fragment
                     }
+                    advance()
+                } else if let ch, ch == "|", buffer.count == 1, buffer.first!.isASCIILetter {
+                    buffer.append(":")
+                    url.path.append(buffer)
+                    buffer = ""
+                    state = .path
                     advance()
                 } else if let ch {
                     if isForbiddenHostCodePoint(ch) {
