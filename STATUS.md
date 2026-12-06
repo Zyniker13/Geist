@@ -79,3 +79,12 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
 - 2026-12-06 (cont.): baseline re-verified 604/311 at HEAD; reverted the `state = .file` explicit-scheme tweak this session (broke http-relative cases 267/269/270; net negative). file:// cluster remains the target but needs a spec-grounded rewrite; next isolated step is a per-fixture probe before any state-flow edit.
 - 2026-12-06 (cont.): restructured `.fileHost` drive-letter branch (commit c27b6b2). Baseline unchanged at 604/311 — file:// cluster still needs a per-fixture spec rewrite, not one-turn tweaks.
 - 2026-12-06 (cont.): final probe of `.file`/`.path`/explicit-scheme file flow — confirmed `.fileSlash`/`.fileHost` states are dead code (zero state transitions anywhere); explicit `file:` routes directly to `.path` skipping drive-letter handling entirely. Root cause is the missing explicit-file handler, not the dead helpers. Landing any fix needs a spec rewrite of the `.file` state + explicit-file branch (multi-state, ~100 lines); two more one-turn tweaks regressed this session. Stopping at baseline 604/311; next session should do the spec-grounded .file rewrite with per-fixture probes (#114/#118/#119/#125/#126).
+- 2026-12-06 (cont.): baseline re-verified 604/311 at HEAD 6f62d8e. The explicit
+  `file:` -> `.file` state change regressed http-relative cases #267/#269/#270
+  (601/314, 3 unlisted unexpected-fail) — reverted, baseline restored. Per-fixture
+  probe of the file:// cluster (#114–#132, #127–#132) shows root cause is the
+  explicit-file branch bypassing `.file` entirely (routes to `.path`, skipping
+  drive-letter/localhost handling). A spec-grounded rewrite of the explicit-file
+  branch + `.file` state needs per-fixture verification and is not a safe
+  one-turn edit. Continue with per-fixture probing of #114/#118/#119/#125/#126
+  before any state-flow change.
