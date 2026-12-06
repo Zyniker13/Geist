@@ -71,3 +71,4 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
 - 2026-12-05 (cont.): FIXED non-special scheme authority serialization (the missing `//`). 604/915 (was 555), 49 previously-expected failures now pass; expected-failures.txt pruned. Remaining clusters: file:// paths, non-special empty-host/path, special-relative bare `/`, IDNA.
 
 - 2026-12-06: re-ran conformance after reverting the parser rewrite attempt. Still 604/311 at HEAD (10d07a5). Parser rewrite is not yet attempted; next step: fix file:// path handling, non-special empty-host, and the 311-failure clusters. Expected-failures.txt shrink-only remains in effect.
+- 2026-12-06 (cont.): baseline re-verified 604/311; STATUS pushed (cacc885). Parser rewrite kept reverted — too risky to land wholesale. file:// Windows-drive-letter and non-special slash-path clusters remain the next spec-grounded targets; not pursued this session to avoid regressions.
