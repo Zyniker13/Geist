@@ -245,7 +245,14 @@ enum Parser {
                 }
 
             case .specialRelativeOrAuthority:
-                if ch == "/" && pointer + 1 < chars.count && chars[pointer + 1] == "/" {
+                if url.isFile {
+                    if ch == "/" || ch == "\\" {
+                        state = .fileSlash
+                        advance()
+                    } else {
+                        state = .file
+                    }
+                } else if ch == "/" && pointer + 1 < chars.count && chars[pointer + 1] == "/" {
                     pointer += 1
                     state = .authority
                     advance()
