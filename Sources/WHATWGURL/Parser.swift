@@ -187,14 +187,14 @@ enum Parser {
                         url.isSpecial = true
                         if lower == "file" {
                             url.isFile = true
-                            state = .path
+                            state = .file
                             buffer = ""
                             advance()
-                            continue
+                        } else {
+                            state = .specialRelativeOrAuthority
+                            buffer = ""
+                            advance()
                         }
-                        state = .specialRelativeOrAuthority
-                        buffer = ""
-                        advance()
                     } else {
                         url.isSpecial = false
                         // Check for "://"
@@ -500,6 +500,11 @@ enum Parser {
                 }
 
             case .file:
+                if let ch, ch != "/" && ch != "\\" && ch != "?" && ch != "#" {
+                    // Per spec: not /, \, ?, # → path state, re-read c (no advance).
+                    state = .path
+                    continue
+                }
                 if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
                     if url.isSpecial && (buffer == "localhost" || buffer == "LOCALHOST") {
                         buffer = ""
