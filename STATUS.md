@@ -1,13 +1,14 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** strip tab/LF/CR from input per URL Standard (12 previously-failing cases now pass). 555/915 urltestdata; pushed b29af32.
+- **Last done:** file: scheme routed into `.file` state; non-solidus/query/fragment c in `.file` re-reads via `.path`. 604/915 urltestdata, 0 unexpected-fail; pushed bf70bb2.
 - **Next step:** #59/#60 (non-special opaque slash run), #44 (empty host/path), #113 (ssh missing host), #40 (pathname mismatch). Prune expected-failures.txt each step.
 - **Blocked on:** nothing.
 
 - 2026-12-05: forbidden-host fix; 532/915 passing; pushed 1ca32d6.
 - 2026-12-05: relative-slash special-branch fix; 543/915 passing; pushed c686889 (CI 47551373091 green).
 - 2026-12-05: strip tab/LF/CR from input; 555/915 passing; pushed b29af32.
+- 2026-12-06: explicit file branch into `.file`; 604/915, 0 unexpected-fail; pushed bf70bb2.
 
 ## M0 starting pass counts (2026-12-03)
 
