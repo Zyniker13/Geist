@@ -1,18 +1,17 @@
 # Status
 
-- **Current milestone:** M3 (Weak types) — done: every BidiTest.txt line passes (490846 of 490846), check.sh green.
-- **Last done:** the X stage was restructured to the reference's exact X1-X8 semantics (LRO/RLO push raised levels with an override marker; X8 rewrites types, not levels; PDI takes the type of the entry it pops to; unmatched PDIs do nothing; PDF respects the isolate/embedding overflow counters; FSI with no strong inside behaves like LRI). L1 (the line rule) landed: S/B always take the paragraph level; trailing WS/isolate controls take it when the next non-trailing character is the line end or a separator, with X9-removed characters transparent. The conformance gate runs every BidiTest.txt line: 490846 passed, 0 failed. The depth-limit unit test now asserts the real X5a behavior (levels never exceed 125; even max 124 from base 0, odd max 125 from base 1).
+- **Current milestone:** M4 (Neutrals and bracket pairs) — done: both oracles fully pass (BidiTest.txt 490846/490846, BidiCharacterTest.txt resolved levels 91707/91707), check.sh green, CI green on `0e2d152`.
+- **Last done:** N0 with the bracket-pair identification (BD14-BD16): each pair takes the embedding direction unless the inside strong type and the type before the pair agree on the other one; BD14 pairs via a stack, BD15 canonicalises the angle brackets (U+2329/232A pair with U+3008/3009), BD16 caps nesting at 63; non-spacing marks after a changed bracket take its type. X9 now removes every class-BN character, not just U+200B (the oracle has no ZWJ-between-Hebrew exception). The BidiCharacterTest harness runs the resolved levels of every line.
 - **Blocked on:** nothing.
-- **Next step:** M4's second gate — the resolved levels of every BidiCharacterTest.txt line (91707 lines; the file gives code points, paragraph direction, and per-character levels, with brackets and mirroring in scope via N0/BD14-BD16). Then M5 (L2 visual order, line ranges, visual-run API).
+- **Next step:** M5 (Lines and reordering): L2's reversal into visual order, L3/L4 (combining marks, mirroring) as options, the caller-given line ranges, the visual-runs API (range, level, direction per run), and the visual index map in both Unicode scalars and UTF-16 offsets. The `@Reorder` fields of both oracles are the gate.
 
-## The BidiCharacterTest.txt gate (next)
+## M5's gate (next)
 
-The file's format (from its header): five semicolon-separated fields —
-code points, paragraph direction (0 LTR, 1 RTL, 2 auto), the resolved
-paragraph embedding level, the per-character resolved levels (`x` for the
-X9-removed characters), and the visual order (M5). The harness must run
-`resolveParagraphLevels` per line at the given direction and compare the
-levels; brackets need N0 (BD14-BD16) first, which is the remaining M4 work.
+Both oracle files carry a visual-order field (BidiTest.txt `@Reorder:`,
+BidiCharacterTest.txt field 4). M5 adds `visualOrder(levels)` (reverse runs
+from the highest level down to the lowest odd one, X9-removed characters
+left out), the line-range API, the visual-run API, and the index map; then
+`expected-failures.txt` must be empty.
 
 ## Starting pass counts (2026-12-12)
 
@@ -43,3 +42,5 @@ milestones land, each expected-to-fail line is listed there with its reason.
   alignment) and the full pipeline (N1/N2, I1/I2): 360931 of 490846 pass.
 - 2026-12-12: FSI strong-less fix, L1 line rule, reference-accurate X1-X8
   restructure, PDI guards: BidiTest.txt fully passes (490846/490846).
+- 2026-12-12: M4 N0/BD14-BD16 and class-BN X9 removal: BidiCharacterTest.txt
+  fully passes (91707/91707); both oracles green.
