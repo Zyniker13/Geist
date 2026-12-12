@@ -1,19 +1,18 @@
 # Status
 
-- **Current milestone:** M3 (Weak types) — W1-W7 implemented over isolating run sequences; wiring them into the resolver.
-- **Last done:** M3 step 1 (isolating run sequences, X10/BD13) and step 2 (W1-W7 with eight unit tests) pushed, CI green. The resolver was then aligned with the reference architecture: X9 removes only the five explicit formats and BN (the isolate controls stay and chain sequences), FSI takes its first-strong direction (or the paragraph's), PDI carries the enclosing level, and PDF respects the overflow counters.
+- **Current milestone:** M3 (Weak types) — the full level pipeline (X, W1-W7, N1/N2, I1/I2) is in; the gate is at 360931 of 490846 BidiTest.txt lines.
+- **Last done:** M3 steps 1-3 pushed (isolating run sequences X10/BD13, W1-W7, X-stage alignment), CI green. Then the full resolution pipeline landed in `ResolvedLevels.swift`: weak rules per sequence, neutral runs (N1/N2), implicit levels (I1/I2), X9 removals at -1. The conformance gate now runs every line (no skips): 360931 pass, 129915 fail. The failures are the line rules (L1: separators and trailing whitespace take the paragraph level) and the bracket pairs (N0), which is M4/M5 work.
 - **Blocked on:** nothing.
-- **Next step:** finish wiring the weak rules into `resolveLevels` over the sequences (the M3 gate), then M4 (neutrals N0/N1/N2 with the bracket pairs, and I1/I2).
+- **Next step:** M4 — the bracket pairs (N0 with BD14-BD16), which unblocks the bracket cases; then the line rules (L1) for the separator cases. M5 (visual order) follows.
 
-## Why the remaining 23469 explicit failures stay for M3/M4
+## The remaining 129915 failures decompose into
 
-The oracle's expected levels for strong characters include the implicit-level
-bumps of I1/I2 (M4): `R; 7` expects level 1 even under an LTR paragraph
-(R at an even level is bumped to odd), and `L; 4` expects 2 (L at the RTL
-base 1 is bumped to even). The X rules alone cannot produce these; they are
-exactly the M4 "implicit levels" work. Controls and isolates (`LRI LRE; 4`
--> [1, x]) already pass. So M2's X-rule subset is correct and complete;
-the gate tightens to zero failures when M4 lands I1/I2.
+- **Line rule L1** (M5, but the oracle's blocks include separators/WS after
+  embeddings): `LRE S; 3` expects S at the paragraph level (0), the pipeline
+  gives the embedding level (2). The file's header says L1/L2 are assumed
+  single-line; the oracle still tests them, so they land with M5's line rules.
+- **Bracket pairs N0** (M4): the ON cases between brackets need the pair
+  identification (BD14-BD16) before N1/N2 can resolve them.
 
 ## Starting pass counts (2026-12-12)
 
@@ -40,3 +39,5 @@ milestones land, each expected-to-fail line is listed there with its reason.
 - 2026-12-12: harness rewritten to the oracle's true per-bitset semantics
   (verified against the ImageScript reference); 9672 pass under the strict
   X-only M2 gate; the rest need W (M3) or I1/I2 (M4).
+- 2026-12-12: M3 steps 1-3 (isolating run sequences, W1-W7, X-stage
+  alignment) and the full pipeline (N1/N2, I1/I2): 360931 of 490846 pass.

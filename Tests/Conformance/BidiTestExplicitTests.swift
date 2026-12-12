@@ -119,15 +119,16 @@ final class BidiTestExplicitTests: XCTestCase {
         var skipped = 0
         var firstFailures: [String] = []
 
-        // The M2 gate: only the characters whose level the explicit rules
-        // (X1-X10) alone determine, with no weak or neutral resolution. That
-        // is L, R, the explicit controls, and B (which takes the paragraph
-        // level). AL is excluded because W3 turns it into R before the levels
-        // are resolved (M3), and the weak/neutral classes are M3/M4.
-        let m2Classes: Set<String> = ["L", "R", "B", "LRE", "RLE", "LRO", "RLO", "PDF", "LRI", "RLI", "FSI", "PDI"]
+        // The M3 gate: every BidiTest.txt line whose classes need no bracket
+        // pairs. The file's header states its inputs contain no paired
+        // brackets, so with the full pipeline (X, W, N1/N2, I1/I2) every
+        // line is in scope.
+        let m3Classes: Set<String> = ["L", "R", "AL", "EN", "AN", "ES", "ET", "CS", "NSM",
+                                      "B", "S", "WS", "ON", "BN",
+                                      "LRE", "RLE", "LRO", "RLO", "PDF", "LRI", "RLI", "FSI", "PDI"]
 
         for c in cases {
-            guard c.classes.allSatisfy({ m2Classes.contains($0) }) else {
+            guard c.classes.allSatisfy({ m3Classes.contains($0) }) else {
                 skipped += 1
                 continue
             }
@@ -161,7 +162,7 @@ final class BidiTestExplicitTests: XCTestCase {
             var levels: [Int] = []
             var failedBase = -1
             for bitLevel in bases {
-                levels = resolveLevels(of: input, baseLevel: bitLevel)
+                levels = resolveParagraphLevels(of: input, baseLevel: bitLevel)
                 guard levels.count == c.expectedLevels.count else { match = false; failedBase = bitLevel; break }
                 for (got, want) in zip(levels, c.expectedLevels) {
                     if want == -1 {
