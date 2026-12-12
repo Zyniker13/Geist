@@ -1,9 +1,13 @@
 # Status
 
-- **Current milestone:** M6 (Performance and limits) — done: the benchmark, `docs/PERF.md`, and the pathological-input tests are in; check.sh green on `cc6ad55` (46 unit tests, both oracles, `expected-failures.txt` empty, quick benchmark growth 2.11x under the 2.2x limit).
-- **Last done:** the `bidi-benchmark` executable resolves and reorders 10 MB of mixed Latin, Hebrew, Arabic, digits, and brackets (with embeddings and isolates) in release mode and checks the 5 MB -> 10 MB growth stays under 2.2x, exiting non-zero when it does; `scripts/check.sh` runs it in quick mode. `docs/PERF.md` records the release-mode numbers: ~2.6 MB/s on mixed content, growth 2.01x (linear). The pathological-input tests cover 100,000 nested isolates, 100,000 unmatched brackets (BD16's stack of 63), a large no-strong paragraph (P3), the depth limit of 125, and the bracket stack limit — all linear with no stack overflow. The 10 MB no-strong case moved to the benchmark so the suite builds its inputs quickly (the pathological tests went from 141 s to 10.6 s).
+- **Current milestone:** M7 (Documentation and 0.1.0) — done: the README API guide with examples verified by a test, `CHANGELOG.md`, and tag `v0.1.0` on `8042c8f` whose CI is green on both platforms; `expected-failures.txt` is empty. All milestones M0–M7 are complete.
+- **Last done:** the README documents the public API with concrete examples; every example that shows a result is verified against the real API by `ReadmeExampleTests` (six tests). `CHANGELOG.md` records 0.1.0. Tag `v0.1.0` is pushed on `8042c8f` (CI green: 52 unit tests, both oracles passing, `expected-failures.txt` empty, benchmark growth 1.98x under the 2.2x limit).
 - **Blocked on:** nothing.
-- **Next step:** M7 (Documentation and 0.1.0): the README API guide with examples verified against the real API by a test, `CHANGELOG.md`, and tag `v0.1.0` on a commit whose CI is green on both platforms, with `expected-failures.txt` still empty. Then list "Move to BITS-Freeware" under Needs the Maintainer.
+- **Next step:** none — the roadmap is complete. The remaining item is the maintainer's: move the repository to BITS-Freeware (see below).
+
+## Needs the Maintainer
+
+- Move the repository to BITS-Freeware (the ROADMAP's M7 closing step). The library is complete, tagged `v0.1.0`, and green on both platforms; the move is a GitHub setting I cannot change.
 
 ## Starting pass counts (2026-12-12)
 
@@ -17,10 +21,6 @@ harness loads both files and counts the data lines:
 
 `expected-failures.txt` is empty (since M5): every line of both files passes,
 levels and visual order.
-
-## Needs the Maintainer
-
-- Nothing yet.
 
 ## Log
 
@@ -40,3 +40,5 @@ levels and visual order.
   runs, index maps, line ranges, L3/L4 options): expected-failures empty.
 - 2026-12-12: M6 benchmark + PERF.md + pathological tests: growth 2.01x
   (linear), quick mode in check.sh.
+- 2026-12-12: M7 README API guide + examples test, CHANGELOG, tag v0.1.0 on
+  8042c8f (CI green). Roadmap complete.
