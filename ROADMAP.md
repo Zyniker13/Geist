@@ -45,3 +45,10 @@ Done when: the pathological-input tests pass, time grows no more than 2.2 times 
 ## M7: Documentation and 0.1.0
 README API guide with examples verified against the real API by a test, `CHANGELOG.md`, and tag `v0.1.0`.
 Done when: the tag is pushed on a commit whose CI is green on both platforms, and `expected-failures.txt` is still empty. Then list "Move to BITS-Freeware" under Needs the Maintainer.
+
+## M8: Harden the gates, 0.1.1
+A review of 0.1.0 found that the oracles pass (CI on the tag printed 490,846 of 490,846 `BidiTest.txt` cases and 91,707 of 91,707 `BidiCharacterTest.txt` lines), but nothing would catch a regression, and the conformance tests don't use the API callers use:
+1. Both conformance tests end with `XCTAssertGreaterThan(passed, 0)`, so a change that broke every line but one would still pass CI. Make each test fail on any failing line that `expected-failures.txt` doesn't list, and on any listed line that passes. `testExpectedFailuresListIsValid` only counts entries: check that each entry names a real line in its file.
+2. The conformance tests call the internal `resolveParagraphLevels` and `visualOrder(levels:)` through `@testable import`. Run both oracles through the public API (the resolved-text type with its visual runs and index maps, with line ranges covering the whole paragraph) so the shipped entry points are what's proved. Keep the internal checks as unit tests if they help.
+3. The roadmap's pathological inputs include a 10 MB paragraph with no strong characters; `testLargeNoStrongCharacters` uses 1 MB, and the benchmark's 10 MB input is mixed. Add the no-strong case to the benchmark (full and quick mode) with the same 2.2x growth check, and record it in `docs/PERF.md`.
+Done when: CI is green on both platforms with the stricter tests, a deliberately broken rule (try reversing W4 locally, don't commit it) makes CI fail, `CHANGELOG.md` has a 0.1.1 entry, and tag `v0.1.1` is pushed on a green commit. Then list "Move to BITS-Freeware" under Needs the Maintainer again.
