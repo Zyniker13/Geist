@@ -30,19 +30,23 @@ func xStage(scalars: [Unicode.Scalar], baseLevel: Int) -> XStageResult {
     var types = scalars.map { bidiClass(of: $0) }
 
     // The directional status stack: each entry is (level, override, isolate).
-    // `level` is the embedding level, `override` is the override direction
-    // (0 = none, 1 = LTR, 2 = RTL), and `isolate` marks isolate entries.
+    // `level` is the embedding level (already raised for embeddings and
+    // overrides), `override` is the override direction (nil = none, L or R),
+    // and `isolate` marks isolate entries.
     struct StatusEntry {
         var level: Int
-        var override: Int  // 0 = none, 1 = LTR (even), 2 = RTL (odd)
+        var override: BidiClass?  // .leftToRight or .rightToLeft, nil = none
         var isolate: Bool
     }
-    var stack: [StatusEntry] = [StatusEntry(level: baseLevel, override: 0, isolate: false)]
+    var stack: [StatusEntry] = [StatusEntry(level: baseLevel, override: nil, isolate: false)]
 
     // Overflow counters (X6a, X7): how many embedding/override and isolate
     // controls were dropped because the stack was full.
     var overflowEmbeddingCount = 0
     var overflowIsolateCount = 0
+    // The isolates that were pushed successfully (X6b): a PDI pops one of
+    // these; an unmatched PDI (no initiator) does nothing.
+    var validIsolateCount = 0
 
     // The maximum depth of the directional status stack (X5a).
     let maxDepth = 125
@@ -53,96 +57,85 @@ func xStage(scalars: [Unicode.Scalar], baseLevel: Int) -> XStageResult {
         let top = stack[stack.count - 1]
 
         switch s.value {
-        case 0x202D:  // LRO: explicit left-to-right override
+        case 0x202A, 0x202B, 0x202D, 0x202E:
+            // LRE, RLE, LRO, RLO (X1-X4): the pushed level is raised —
+            // next even for LRE/LRO, next odd for RLE/RLO — and an override
+            // also carries its direction, which X8 applies to the types of
+            // the characters it covers. The control itself takes the level
+            // of the entry it pushes from.
+            let rtl = (s.value == 0x202B || s.value == 0x202E)
+            let newLevel = rtl ? nextOddLevel(top.level) : nextEvenLevel(top.level)
             levels[i] = top.level
-            if stack.count < maxDepth {
-                stack.append(StatusEntry(level: top.level, override: 1, isolate: false))
-            } else {
+            if newLevel <= maxDepth && overflowIsolateCount == 0 && overflowEmbeddingCount == 0 {
+                let ov: BidiClass?
+                switch s.value {
+                case 0x202D: ov = .leftToRight   // LRO
+                case 0x202E: ov = .rightToLeft   // RLO
+                default: ov = nil                // LRE, RLE
+                }
+                stack.append(StatusEntry(level: newLevel, override: ov, isolate: false))
+            } else if overflowIsolateCount == 0 {
                 overflowEmbeddingCount += 1
             }
             i += 1
 
-        case 0x202E:  // RLO: explicit right-to-left override
+        case 0x2066, 0x2067, 0x2068:
+            // LRI, RLI, FSI (X6a): the isolate's level is raised — next even
+            // for LRI, and for FSI when its first strong is R/AL; an FSI
+            // with no strong inside behaves like an LRI. X8 gives the
+            // initiator the active override's type.
             levels[i] = top.level
-            if stack.count < maxDepth {
-                stack.append(StatusEntry(level: top.level, override: 2, isolate: false))
-            } else {
-                overflowEmbeddingCount += 1
+            if let ov = top.override { types[i] = ov }
+            let rtl: Bool
+            switch s.value {
+            case 0x2066: rtl = false                    // LRI
+            case 0x2067: rtl = true                     // RLI
+            default: rtl = firstStrongDirection(in: scalars, from: i + 1) == 1  // FSI
             }
-            i += 1
-
-        case 0x202C:  // PDF: pop directional formatting
-            levels[i] = top.level
-            if overflowEmbeddingCount > 0 {
-                overflowEmbeddingCount -= 1
-            } else if stack.count > 1 {
-                stack.removeLast()
-            }
-            i += 1
-
-        case 0x202A:  // LRE: left-to-right embedding
-            levels[i] = top.level
-            if stack.count < maxDepth {
-                let newLevel = nextEvenLevel(top.level)
-                stack.append(StatusEntry(level: newLevel, override: 0, isolate: false))
-            } else {
-                overflowEmbeddingCount += 1
-            }
-            i += 1
-
-        case 0x202B:  // RLE: right-to-left embedding
-            levels[i] = top.level
-            if stack.count < maxDepth {
-                let newLevel = nextOddLevel(top.level)
-                stack.append(StatusEntry(level: newLevel, override: 0, isolate: false))
-            } else {
-                overflowEmbeddingCount += 1
-            }
-            i += 1
-
-        case 0x2066:  // LRI: left-to-right isolate
-            levels[i] = top.level
-            if top.override >= 1 { types[i] = top.override == 1 ? .leftToRight : .rightToLeft }
-            if stack.count < maxDepth {
-                let newLevel = nextEvenLevel(top.level)
-                stack.append(StatusEntry(level: newLevel, override: 0, isolate: true))
+            let newLevel = rtl ? nextOddLevel(top.level) : nextEvenLevel(top.level)
+            if newLevel <= maxDepth && overflowIsolateCount == 0 && overflowEmbeddingCount == 0 {
+                stack.append(StatusEntry(level: newLevel, override: nil, isolate: true))
+                validIsolateCount += 1
             } else {
                 overflowIsolateCount += 1
             }
             i += 1
 
-        case 0x2067:  // RLI: right-to-left isolate
-            levels[i] = top.level
-            if top.override >= 1 { types[i] = top.override == 1 ? .leftToRight : .rightToLeft }
-            if stack.count < maxDepth {
-                let newLevel = nextOddLevel(top.level)
-                stack.append(StatusEntry(level: newLevel, override: 0, isolate: true))
-            } else {
-                overflowIsolateCount += 1
-            }
-            i += 1
-
-        case 0x2068:  // FSI: first strong isolate. Its direction is the first
-            // strong character type inside the isolate (skipping nested
-            // isolates), or the paragraph level's direction when there is
-            // none (X8 gives the isolate's content the paragraph direction).
-            levels[i] = top.level
-            if top.override >= 1 { types[i] = top.override == 1 ? .leftToRight : .rightToLeft }
-            let fsiRTL = (firstStrongDirection(in: scalars, from: i + 1) ?? (baseLevel % 2 == 1 ? 1 : 0)) == 1
-            if stack.count < maxDepth {
-                let newLevel = fsiRTL ? nextOddLevel(top.level) : nextEvenLevel(top.level)
-                stack.append(StatusEntry(level: newLevel, override: 0, isolate: true))
-            } else {
-                overflowIsolateCount += 1
-            }
-            i += 1
-
-        case 0x2069:  // PDI: pop directional isolate
-            if top.override >= 1 { types[i] = top.override == 1 ? .leftToRight : .rightToLeft }
-            if stack.count > 1 {
-                stack.removeLast()
+        case 0x2069:
+            // PDI (X6b): pop the isolate entries back to the initiator. An
+            // overflowed isolate just decrements the counter; a valid one
+            // clears the embedding overflow (X7). An unmatched PDI (no
+            // initiator was pushed) does nothing and keeps the enclosing
+            // level. X8 gives the PDI the type of the entry it pops to (the
+            // enclosing override, if any), read after the pop.
+            if overflowIsolateCount > 0 {
+                overflowIsolateCount -= 1
+            } else if validIsolateCount > 0 {
+                overflowEmbeddingCount = 0
+                while !stack[stack.count - 1].isolate, stack.count > 1 {
+                    stack.removeLast()
+                }
+                if stack[stack.count - 1].isolate {
+                    stack.removeLast()
+                    validIsolateCount -= 1
+                }
             }
             levels[i] = stack[stack.count - 1].level
+            if let ov = stack[stack.count - 1].override { types[i] = ov }
+            i += 1
+
+        case 0x202C:
+            // PDF (X7a, X7b): an overflowed isolate makes it a no-op; an
+            // embedding overflow decrements; otherwise a non-isolate entry
+            // pops. The control takes the level of the entry it stays in.
+            levels[i] = top.level
+            if overflowIsolateCount > 0 {
+                // nothing
+            } else if overflowEmbeddingCount > 0 {
+                overflowEmbeddingCount -= 1
+            } else if !top.isolate && stack.count > 1 {
+                stack.removeLast()
+            }
             i += 1
 
         case 0x000A:  // B: the paragraph separator takes the paragraph level
@@ -150,19 +143,10 @@ func xStage(scalars: [Unicode.Scalar], baseLevel: Int) -> XStageResult {
             i += 1
 
         default:
-            // A non-control character: its level is the top of the stack,
-            // adjusted by the override if one is active (X8).
-            var level = top.level
-            if top.override == 1 {
-                level = nextEvenLevel(top.level)
-                types[i] = .leftToRight
-            } else if top.override == 2 {
-                level = nextOddLevel(top.level)
-                types[i] = .rightToLeft
-            }
-            // X5a: the level is capped at maxDepth.
-            if level > maxDepth { level = maxDepth }
-            levels[i] = isRemovedByX9(s) ? -1 : level
+            // A non-control character (X8): its level is the top of the
+            // stack; an active override rewrites its type, not its level.
+            levels[i] = top.level
+            if let ov = top.override { types[i] = ov }
             i += 1
         }
     }

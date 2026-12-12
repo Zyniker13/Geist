@@ -1,18 +1,18 @@
 # Status
 
-- **Current milestone:** M3 (Weak types) — the full level pipeline (X, W1-W7, N1/N2, I1/I2) is in; the gate is at 360931 of 490846 BidiTest.txt lines.
-- **Last done:** M3 steps 1-3 pushed (isolating run sequences X10/BD13, W1-W7, X-stage alignment), CI green. Then the full resolution pipeline landed in `ResolvedLevels.swift`: weak rules per sequence, neutral runs (N1/N2), implicit levels (I1/I2), X9 removals at -1. The conformance gate now runs every line (no skips): 360931 pass, 129915 fail. The failures are the line rules (L1: separators and trailing whitespace take the paragraph level) and the bracket pairs (N0), which is M4/M5 work.
+- **Current milestone:** M3 (Weak types) — done: every BidiTest.txt line passes (490846 of 490846), check.sh green.
+- **Last done:** the X stage was restructured to the reference's exact X1-X8 semantics (LRO/RLO push raised levels with an override marker; X8 rewrites types, not levels; PDI takes the type of the entry it pops to; unmatched PDIs do nothing; PDF respects the isolate/embedding overflow counters; FSI with no strong inside behaves like LRI). L1 (the line rule) landed: S/B always take the paragraph level; trailing WS/isolate controls take it when the next non-trailing character is the line end or a separator, with X9-removed characters transparent. The conformance gate runs every BidiTest.txt line: 490846 passed, 0 failed. The depth-limit unit test now asserts the real X5a behavior (levels never exceed 125; even max 124 from base 0, odd max 125 from base 1).
 - **Blocked on:** nothing.
-- **Next step:** M4 — the bracket pairs (N0 with BD14-BD16), which unblocks the bracket cases; then the line rules (L1) for the separator cases. M5 (visual order) follows.
+- **Next step:** M4's second gate — the resolved levels of every BidiCharacterTest.txt line (91707 lines; the file gives code points, paragraph direction, and per-character levels, with brackets and mirroring in scope via N0/BD14-BD16). Then M5 (L2 visual order, line ranges, visual-run API).
 
-## The remaining 129915 failures decompose into
+## The BidiCharacterTest.txt gate (next)
 
-- **Line rule L1** (M5, but the oracle's blocks include separators/WS after
-  embeddings): `LRE S; 3` expects S at the paragraph level (0), the pipeline
-  gives the embedding level (2). The file's header says L1/L2 are assumed
-  single-line; the oracle still tests them, so they land with M5's line rules.
-- **Bracket pairs N0** (M4): the ON cases between brackets need the pair
-  identification (BD14-BD16) before N1/N2 can resolve them.
+The file's format (from its header): five semicolon-separated fields —
+code points, paragraph direction (0 LTR, 1 RTL, 2 auto), the resolved
+paragraph embedding level, the per-character resolved levels (`x` for the
+X9-removed characters), and the visual order (M5). The harness must run
+`resolveParagraphLevels` per line at the given direction and compare the
+levels; brackets need N0 (BD14-BD16) first, which is the remaining M4 work.
 
 ## Starting pass counts (2026-12-12)
 
@@ -41,3 +41,5 @@ milestones land, each expected-to-fail line is listed there with its reason.
   X-only M2 gate; the rest need W (M3) or I1/I2 (M4).
 - 2026-12-12: M3 steps 1-3 (isolating run sequences, W1-W7, X-stage
   alignment) and the full pipeline (N1/N2, I1/I2): 360931 of 490846 pass.
+- 2026-12-12: FSI strong-less fix, L1 line rule, reference-accurate X1-X8
+  restructure, PDI guards: BidiTest.txt fully passes (490846/490846).

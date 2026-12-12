@@ -20,17 +20,31 @@ final class ExplicitLevelTests: XCTestCase {
         XCTAssertEqual(levels2[3], 0)  // B: base 0
     }
 
-    /// X5a: the depth limit of 125. Beyond it the level is capped and the
-    /// overflow counters track the dropped controls.
+    /// X5a: the depth limit. A raised level above 125 is not pushed, so the
+    /// level never exceeds the limit and the overflow counters track the
+    /// dropped controls. From base 0 the reachable even levels are 2, 4, ...,
+    /// 124; the next LRE would raise to 126 (> 125) and is ignored.
     func testDepthLimit() {
-        // 130 LREs: the stack caps at 125, the rest overflow.
+        // 130 LREs from base 0: the levels cap at the highest even level
+        // <= 125, which is 124; the rest overflow.
         var text = ""
         for _ in 0..<130 { text.append("\u{202A}") }  // LRE
         text.append("A")
         let levels = resolveLevels(of: text, baseLevel: 0)
-        // The character's level is capped at 125. The last scalar is "A".
         let last = text.unicodeScalars.count - 1
-        XCTAssertEqual(levels[last], 125)
+        XCTAssertEqual(levels[last], 124)
+        // No level may exceed the 125 limit.
+        XCTAssertLessThanOrEqual(levels[last], 125)
+
+        // An odd base reaches the odd maximum 125: 125 RLEs from base 1 push
+        // 3, 5, ..., 125; the next would raise to 127 and is ignored.
+        var rtl = ""
+        for _ in 0..<130 { rtl.append("\u{202B}") }  // RLE
+        rtl.append("A")
+        let rtlLevels = resolveLevels(of: rtl, baseLevel: 1)
+        let rtlLast = rtl.unicodeScalars.count - 1
+        XCTAssertEqual(rtlLevels[rtlLast], 125)
+        XCTAssertLessThanOrEqual(rtlLevels[rtlLast], 125)
     }
 
     /// X9: the directional controls and isolate formatting characters are

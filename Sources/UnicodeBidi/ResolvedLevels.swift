@@ -87,6 +87,12 @@ public func resolveParagraphLevels(of paragraph: String, baseLevel: Int) -> [Int
 
     // X9: the removed characters end at -1.
     for i in scalars.indices where isRemovedByX9(scalars[i]) { levels[i] = -1 }
+
+    // L1: the line rule. BidiTest.txt is a single line per its header, so the
+    // whole paragraph is one range; M5 gives the caller line ranges.
+    let originalClasses = scalars.map { bidiClass(of: $0) }
+    applyLineRuleL1(levels: &levels, types: originalClasses,
+                    start: 0, end: scalars.count, paragraphLevel: baseLevel)
     return levels
 }
 
