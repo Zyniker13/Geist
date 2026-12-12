@@ -25,7 +25,7 @@ final class ExplicitLevelTests: XCTestCase {
     func testDepthLimit() {
         // 130 LREs: the stack caps at 125, the rest overflow.
         var text = ""
-        for _ in 0..<130 { text.append("\u{202D}") }  // LRE
+        for _ in 0..<130 { text.append("\u{202A}") }  // LRE
         text.append("A")
         let levels = resolveLevels(of: text, baseLevel: 0)
         // The character's level is capped at 125. The last scalar is "A".
@@ -34,11 +34,13 @@ final class ExplicitLevelTests: XCTestCase {
     }
 
     /// X9: the directional controls and isolate formatting characters are
-    /// removed (level -1).
+    /// removed from the output. For the level comparison a control carries
+    /// the level of the embedding or isolate it belongs to (the stack top
+    /// before the control pushes); the reorder check (M5) drops them.
     func testRemovedCharacters() {
-        let levels = resolveLevels(of: "\u{202D}A\u{202C}", baseLevel: 0)
-        XCTAssertEqual(levels[0], -1)  // LRE removed
-        XCTAssertEqual(levels[2], -1)  // PDF removed
+        let levels = resolveLevels(of: "\u{202A}A\u{202C}", baseLevel: 0)
+        XCTAssertEqual(levels[0], 0)  // LRE carries the base level 0
+        XCTAssertEqual(levels[2], 2)  // PDF carries the level inside (2)
         XCTAssertEqual(levels[1] % 2, 0)  // A: even
     }
 

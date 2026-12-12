@@ -94,11 +94,11 @@ enum BidiTestScalar {
         case "ON": return Unicode.Scalar(0x0021)     // EXCLAMATION MARK
         case "BN": return Unicode.Scalar(0x200B)     // ZERO WIDTH SPACE
         case "NSM": return Unicode.Scalar(0x0300)    // COMBINING GRAVE ACCENT
-        case "LRE": return Unicode.Scalar(0x202D)
-        case "RLE": return Unicode.Scalar(0x202E)
+        case "LRE": return Unicode.Scalar(0x202A)
+        case "RLE": return Unicode.Scalar(0x202B)
         case "PDF": return Unicode.Scalar(0x202C)
-        case "LRO": return Unicode.Scalar(0x202A)
-        case "RLO": return Unicode.Scalar(0x202B)
+        case "LRO": return Unicode.Scalar(0x202D)
+        case "RLO": return Unicode.Scalar(0x202E)
         case "LRI": return Unicode.Scalar(0x2066)
         case "RLI": return Unicode.Scalar(0x2067)
         case "FSI": return Unicode.Scalar(0x2068)
@@ -133,27 +133,38 @@ final class BidiTestExplicitTests: XCTestCase {
                     input.unicodeScalars.append(sc)
                 }
             }
-            // The paragraph's base level: the bitset gives the paragraph's
-            // level(s). 1 = auto-LTR (base 0), 2 = LTR (base 0), 4 = RTL
-            // (base 1). M2 runs the auto-LTR and LTR cases (base 0) and the
-            // RTL cases (base 1).
-            let baseLevel: Int
-            if c.bitset & 4 != 0 {
-                baseLevel = 1  // RTL
+            // The bitset is a mask of paragraph levels: bit 1 = auto-LTR,
+            // bit 2 = LTR, bit 4 = RTL. Derive the paragraph base level:
+            //   - auto-LTR (bit 1): the first strong character's level (P2),
+            //     or 0 when there is none (P3).
+            //   - LTR (bit 2): 0.
+            //   - RTL (bit 4): 1.
+            // When several bits are set, the block's @Levels has one entry
+            // per set bit; M2 tests the auto-LTR case first, so derive the
+            // base from bit 1 when it is set, else from the lowest set bit.
+            let bitLevel: Int
+            if c.bitset & 1 != 0 {
+                // auto-LTR: compute from the first strong character.
+                bitLevel = paragraphLevel(of: input)?.level ?? 0
+            } else if c.bitset & 2 != 0 {
+                bitLevel = 0  // LTR
+            } else if c.bitset & 4 != 0 {
+                bitLevel = 1  // RTL
             } else {
-                baseLevel = 0  // auto-LTR or LTR
+                bitLevel = 0
             }
-            let levels = resolveLevels(of: input, baseLevel: baseLevel)
-            // Compare against the expected levels.
+            let levels = resolveLevels(of: input, baseLevel: bitLevel)
+            // Compare against the expected levels. The oracle gives `x` for
+            // characters whose level the UBA does not specify (the controls
+            // in an all-controls block); those positions are not compared.
             var match = levels.count == c.expectedLevels.count
             if match {
                 for (got, want) in zip(levels, c.expectedLevels) {
                     if want == -1 {
-                        // Removed: the got level should be -1.
-                        if got != -1 { match = false; break }
-                    } else {
-                        if got != want { match = false; break }
+                        // Unspecified: skip this position.
+                        continue
                     }
+                    if got != want { match = false; break }
                 }
             }
             if match {
@@ -161,7 +172,7 @@ final class BidiTestExplicitTests: XCTestCase {
             } else {
                 failed += 1
                 if firstFailures.count < 5 {
-                    firstFailures.append("line \(c.lineNumber): [\(c.rawLine)] base=\(baseLevel) got=\(levels) want=\(c.expectedLevels)")
+                    firstFailures.append("line \(c.lineNumber): [\(c.rawLine)] base=\(bitLevel) got=\(levels) want=\(c.expectedLevels)")
                 }
             }
         }

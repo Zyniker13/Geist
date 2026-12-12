@@ -69,9 +69,21 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
         let s = scalars[i]
         let top = stack[stack.count - 1]
 
+        // Every directional control gets the level of the embedding or
+        // isolate it belongs to — the level of the stack top *before* the
+        // control pushes its own entry. This is the level the UBA assigns
+        // the control for the level comparison; X9 removes the control from
+        // the output, which M5's reorder check handles.
         switch s.value {
-        case 0x202A:  // LRO: explicit left-to-right override
-            levels[i] = -1  // removed (X9)
+        case 0x202A, 0x202B, 0x202C, 0x202D, 0x202E,  // LRO, RLO, PDF, LRE, RLE
+             0x2066, 0x2067, 0x2068, 0x2069:          // LRI, RLI, FSI, PDI
+            levels[i] = top.level
+        default:
+            break
+        }
+
+        switch s.value {
+        case 0x202D:  // LRO: explicit left-to-right override
             if stack.count < maxDepth {
                 stack.append(StatusEntry(level: top.level, override: 1, isolate: false))
             } else {
@@ -79,8 +91,7 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
             }
             i += 1
 
-        case 0x202B:  // RLO: explicit right-to-left override
-            levels[i] = -1  // removed (X9)
+        case 0x202E:  // RLO: explicit right-to-left override
             if stack.count < maxDepth {
                 stack.append(StatusEntry(level: top.level, override: 2, isolate: false))
             } else {
@@ -89,14 +100,12 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
             i += 1
 
         case 0x202C:  // PDF: pop directional formatting
-            levels[i] = -1  // removed (X9)
             if stack.count > 1 {
                 stack.removeLast()
             }
             i += 1
 
-        case 0x202D:  // LRE: left-to-right embedding
-            levels[i] = -1  // removed (X9)
+        case 0x202A:  // LRE: left-to-right embedding
             if stack.count < maxDepth {
                 let newLevel = nextEvenLevel(top.level)
                 stack.append(StatusEntry(level: newLevel, override: 0, isolate: false))
@@ -105,8 +114,7 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
             }
             i += 1
 
-        case 0x202E:  // RLE: right-to-left embedding
-            levels[i] = -1  // removed (X9)
+        case 0x202B:  // RLE: right-to-left embedding
             if stack.count < maxDepth {
                 let newLevel = nextOddLevel(top.level)
                 stack.append(StatusEntry(level: newLevel, override: 0, isolate: false))
@@ -116,7 +124,6 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
             i += 1
 
         case 0x2066:  // LRI: left-to-right isolate
-            levels[i] = -1  // removed (X9)
             if stack.count < maxDepth {
                 let newLevel = nextEvenLevel(top.level)
                 stack.append(StatusEntry(level: newLevel, override: 0, isolate: true))
@@ -126,7 +133,6 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
             i += 1
 
         case 0x2067:  // RLI: right-to-left isolate
-            levels[i] = -1  // removed (X9)
             if stack.count < maxDepth {
                 let newLevel = nextOddLevel(top.level)
                 stack.append(StatusEntry(level: newLevel, override: 0, isolate: true))
@@ -136,7 +142,6 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
             i += 1
 
         case 0x2068:  // FSI: first strong isolate
-            levels[i] = -1  // removed (X9)
             if stack.count < maxDepth {
                 // FSI takes the direction of the first strong character inside
                 // it, or the paragraph level if there is none. For M2 we treat
@@ -150,7 +155,6 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
             i += 1
 
         case 0x2069:  // PDI: pop directional isolate
-            levels[i] = -1  // removed (X9)
             if stack.count > 1 {
                 stack.removeLast()
             }
