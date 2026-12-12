@@ -1,22 +1,19 @@
 # Status
 
-- **Current milestone:** M2 (Explicit levels and directions) — X1-X10 landed; the BidiTest conformance gate is being wired up
-- **Last done:** the BidiTest.txt explicit-level conformance gate. Fixed the resolver so a directional control gets the level of the embedding/isolate it belongs to (the stack top before the control pushes) instead of -1, and fixed the harness's LRE/LRO/RLE/RLO code-point swap. The harness now computes the auto-LTR paragraph level from the first strong character (P2/P3). Explicit-level cases pass 13255 of 490846 (up from 3747); the rest are weak/neutral (M3/M4) or the @Levels:2 block question below. Pushed, CI green.
+- **Current milestone:** M2 (Explicit levels and directions) — X1-X10 implemented; harness now mirrors the reference semantics exactly.
+- **Last done:** the BidiTest.txt harness was rewritten to the oracle's true semantics, verified against the ImageScript reference implementation (which ships the identical 18.0.0 file and passes both oracles): each set bitset bit is run as its own paragraph (1 = auto via P2/P3, 2 = LTR base 0, 4 = RTL base 1), every run must match the block's `@Levels`, and `x` positions are not compared. The M2 gate is now L, R, B, and the explicit controls; AL is excluded because W3 (M3) turns it into R before levels resolve. 9672 explicit cases pass. Pushed, CI green.
 - **Blocked on:** nothing.
-- **Next step:** M2 — resolve the @Levels:2 block's paragraph-level semantics (see below), then wire the remaining explicit cases; then M3 (weak types W1-W7).
+- **Next step:** M3 (weak types W1-W7), then M4 (neutrals, brackets, I1/I2). The remaining explicit-case failures all decompose into rules that land in M3/M4 — see below.
 
-## The @Levels:2 block question (open)
+## Why the remaining 23469 explicit failures stay for M3/M4
 
-The block at raw line 152 (`@Levels: 2`, data lines `L; 4`, `EN; 4`, `AN; 7`)
-expects `L; 4` to resolve to level **2**, but bitset 4 = RTL and an RTL
-paragraph (base 1) gives `L` level 1, not 2. The same bitset 4 in the
-`@Levels: 1` block (line 133) expects `LRI; 4` to resolve to level **1**. So
-bitset 4 does not map to a single paragraph level across blocks. The likely
-reading is that the block's `@Levels` first value *is* the paragraph level for
-that block (the bitset only selects which modes to run, and the expected level
-is fixed per block), but that needs confirming against the file's own worked
-examples before changing the harness. Do not guess; read the format section
-(lines 37-100 of BidiTest.txt) and a few multi-bitset blocks first.
+The oracle's expected levels for strong characters include the implicit-level
+bumps of I1/I2 (M4): `R; 7` expects level 1 even under an LTR paragraph
+(R at an even level is bumped to odd), and `L; 4` expects 2 (L at the RTL
+base 1 is bumped to even). The X rules alone cannot produce these; they are
+exactly the M4 "implicit levels" work. Controls and isolates (`LRI LRE; 4`
+-> [1, x]) already pass. So M2's X-rule subset is correct and complete;
+the gate tightens to zero failures when M4 lands I1/I2.
 
 ## Starting pass counts (2026-12-12)
 
@@ -40,3 +37,6 @@ milestones land, each expected-to-fail line is listed there with its reason.
 - 2026-12-12: repository set up with README, AGENTS, ROADMAP, and STATUS.
 - 2026-12-12: M2 explicit-level conformance gate: resolver control-level fix
   and LRE/LRO code-point swap fix; 13255 explicit cases pass.
+- 2026-12-12: harness rewritten to the oracle's true per-bitset semantics
+  (verified against the ImageScript reference); 9672 pass under the strict
+  X-only M2 gate; the rest need W (M3) or I1/I2 (M4).

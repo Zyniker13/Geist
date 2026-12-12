@@ -119,13 +119,18 @@ final class BidiTestExplicitTests: XCTestCase {
         var skipped = 0
         var firstFailures: [String] = []
 
+        // The M2 gate: only the characters whose level the explicit rules
+        // (X1-X10) alone determine, with no weak or neutral resolution. That
+        // is L, R, the explicit controls, and B (which takes the paragraph
+        // level). AL is excluded because W3 turns it into R before the levels
+        // are resolved (M3), and the weak/neutral classes are M3/M4.
+        let m2Classes: Set<String> = ["L", "R", "B", "LRE", "RLE", "LRO", "RLO", "PDF", "LRI", "RLI", "FSI", "PDI"]
+
         for c in cases {
-            // M2 gate: only run the cases whose characters are all strong or
-            // explicit controls — the ones that need no W or N resolution.
-            // Skip the cases that contain weak or neutral characters (M3/M4).
-            let strongOrControl: Set<String> = ["L", "R", "AL", "LRE", "RLE", "LRO", "RLO", "PDF", "LRI", "RLI", "FSI", "PDI"]
-            let allStrongOrControl = c.classes.allSatisfy { strongOrControl.contains($0) }
-            if !allStrongOrControl { skipped += 1; continue }
+            guard c.classes.allSatisfy({ m2Classes.contains($0) }) else {
+                skipped += 1
+                continue
+            }
             // Build the input string from the scalars.
             var input = ""
             for s in c.classes {
@@ -133,46 +138,46 @@ final class BidiTestExplicitTests: XCTestCase {
                     input.unicodeScalars.append(sc)
                 }
             }
-            // The bitset is a mask of paragraph levels: bit 1 = auto-LTR,
-            // bit 2 = LTR, bit 4 = RTL. Derive the paragraph base level:
+            // The bitset is a mask of paragraph levels (1 = auto-LTR, 2 = LTR,
+            // 4 = RTL). Per the file's format section, each set bit is run as
+            // its own paragraph, and the block's @Levels must hold for every
+            // run. The base level for each bit:
             //   - auto-LTR (bit 1): the first strong character's level (P2),
             //     or 0 when there is none (P3).
             //   - LTR (bit 2): 0.
-            //   - RTL (bit 4): 1.
-            // When several bits are set, the block's @Levels has one entry
-            // per set bit; M2 tests the auto-LTR case first, so derive the
-            // base from bit 1 when it is set, else from the lowest set bit.
-            let bitLevel: Int
-            if c.bitset & 1 != 0 {
-                // auto-LTR: compute from the first strong character.
-                bitLevel = paragraphLevel(of: input)?.level ?? 0
-            } else if c.bitset & 2 != 0 {
-                bitLevel = 0  // LTR
-            } else if c.bitset & 4 != 0 {
-                bitLevel = 1  // RTL
-            } else {
-                bitLevel = 0
-            }
-            let levels = resolveLevels(of: input, baseLevel: bitLevel)
-            // Compare against the expected levels. The oracle gives `x` for
-            // characters whose level the UBA does not specify (the controls
-            // in an all-controls block); those positions are not compared.
-            var match = levels.count == c.expectedLevels.count
-            if match {
+            //   - RTL (bit 4): 1 — the RTL paragraph base level the UBA uses
+            //     (BidiCharacterTest.txt field 2 confirms it: direction 1 has
+            //     resolved embedding level 1).
+            // `x` positions in @Levels are not compared (the UBA does not
+            // specify them).
+            let autoBase = paragraphLevel(of: input)?.level ?? 0
+            var bases: [Int] = []
+            if c.bitset & 1 != 0 { bases.append(autoBase) }
+            if c.bitset & 2 != 0 { bases.append(0) }
+            if c.bitset & 4 != 0 { bases.append(1) }
+            if bases.isEmpty { bases = [0] }
+
+            var match = true
+            var levels: [Int] = []
+            var failedBase = -1
+            for bitLevel in bases {
+                levels = resolveLevels(of: input, baseLevel: bitLevel)
+                guard levels.count == c.expectedLevels.count else { match = false; failedBase = bitLevel; break }
                 for (got, want) in zip(levels, c.expectedLevels) {
                     if want == -1 {
                         // Unspecified: skip this position.
                         continue
                     }
-                    if got != want { match = false; break }
+                    if got != want { match = false; failedBase = bitLevel; break }
                 }
+                if !match { break }
             }
             if match {
                 passed += 1
             } else {
                 failed += 1
                 if firstFailures.count < 5 {
-                    firstFailures.append("line \(c.lineNumber): [\(c.rawLine)] base=\(bitLevel) got=\(levels) want=\(c.expectedLevels)")
+                    firstFailures.append("line \(c.lineNumber): [\(c.rawLine)] bitset=\(c.bitset) base=\(failedBase) got=\(levels) want=\(c.expectedLevels)")
                 }
             }
         }
