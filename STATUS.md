@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M0 (Skeleton, data, and CI) — package, generator, harness, and CI landed
-- **Last done:** Package `UnicodeBidi`, `scripts/check.sh` (build + test + table regen with `git diff --exit-code`), `.github/workflows/ci.yml` (ubuntu + macos, `contents: read`, checkout pinned to a SHA), the vendored Unicode 18.0.0 files with `SOURCE.md`, the table generator (`scripts/generate-tables.py`), and the conformance harness that loads both files and prints the pass count per file. check.sh green locally.
+- **Current milestone:** M1 (Properties and paragraphs) — property lookups landed; paragraph splitting and level remain
+- **Last done:** Bidi_Class/bracket/mirroring lookups over the generated tables with the @missing defaults folded in; the decoder strips the multi-line literal's chunk markers; tests check every range against the vendored files. Pushed 464a264, CI green.
 - **Blocked on:** nothing.
-- **Next step:** M1 (Properties and paragraphs): Bidi_Class / bracket / mirroring lookups, paragraph splitting (P1), and the paragraph level from the first strong character (P2/P3).
+- **Next step:** M1 — paragraph splitting (P1), the paragraph level from the first strong character skipping isolates (P2/P3), and an explicit LTR/RTL override; unit tests for P2/P3 with isolates including a never-closed isolate.
 
 ## Starting pass counts (2026-12-12)
 
