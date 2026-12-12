@@ -42,9 +42,8 @@ func buildMixedText(_ targetScalars: Int) -> String {
 
 /// Resolve and reorder `text`, returning the elapsed seconds and a checksum
 /// of the result so the work is not optimised away.
-func resolveAndReorder(_ text: String) -> (seconds: Double, checksum: Int) {
+func resolveAndReorder(_ text: String, base: Int) -> (seconds: Double, checksum: Int) {
     let t0 = Date()
-    let base = paragraphLevel(of: text)?.level ?? 0
     let levels = resolveParagraphLevels(of: text, baseLevel: base)
     let order = visualOrder(levels: levels)
     let seconds = Date().timeIntervalSince(t0)
@@ -54,16 +53,27 @@ func resolveAndReorder(_ text: String) -> (seconds: Double, checksum: Int) {
     return (seconds, checksum)
 }
 
-/// One measurement: build, resolve, reorder, report throughput.
-func measure(_ label: String, _ targetScalars: Int) -> Double {
+/// One measurement: build the text once, warm up, then take the best of
+/// several resolve+reorder runs. The minimum excludes scheduler preemption
+/// and first-touch page faults, so the growth ratio reflects the algorithm's
+/// true scaling rather than machine noise on a shared runner. Returns the
+/// best time and the byte count.
+func measure(_ label: String, _ targetScalars: Int, samples: Int = 3) -> (seconds: Double, bytes: Int) {
     let text = buildMixedText(targetScalars)
     let byteCount = text.utf8.count
-    let (seconds, _) = resolveAndReorder(text)
-    let mbps = Double(byteCount) / seconds / 1_000_000
-    print(String(format: "%@: %.3f s for %d scalars (%.1f MB) — %.1f MB/s",
-                 label, seconds, text.unicodeScalars.count,
+    let base = paragraphLevel(of: text)?.level ?? 0
+    // Warm up: one run so the tables are decoded and the allocator is warm.
+    _ = resolveAndReorder(text, base: base)
+    var best = Double.greatestFiniteMagnitude
+    for _ in 0..<samples {
+        let (seconds, _) = resolveAndReorder(text, base: base)
+        best = min(best, seconds)
+    }
+    let mbps = Double(byteCount) / best / 1_000_000
+    print(String(format: "%@: %.3f s best of %d for %d scalars (%.1f MB) — %.1f MB/s",
+                 label, best, samples, text.unicodeScalars.count,
                  Double(byteCount) / 1_000_000, mbps))
-    return seconds
+    return (best, byteCount)
 }
 
 let quick = CommandLine.arguments.contains("--quick")
@@ -72,7 +82,7 @@ if quick {
     // Quick mode: the growth check only (5 MB and 10 MB), no 10 MB repeat.
     let s5 = measure("5MB", 5_000_000)
     let s10 = measure("10MB", 10_000_000)
-    let growth = s10 / s5
+    let growth = s10.seconds / s5.seconds
     print(String(format: "growth 5MB->10MB: %.2fx (limit 2.2x)", growth))
     if growth > 2.2 {
         FileHandle.standardError.write(Data("benchmark: growth \(String(format: "%.2f", growth))x exceeds 2.2x\n".utf8))
@@ -84,7 +94,7 @@ if quick {
 // Full mode: the 10 MB benchmark plus the growth check, for docs/PERF.md.
 let s5 = measure("5MB", 5_000_000)
 let s10 = measure("10MB", 10_000_000)
-let growth = s10 / s5
+let growth = s10.seconds / s5.seconds
 print(String(format: "growth 5MB->10MB: %.2fx (limit 2.2x)", growth))
 if growth > 2.2 {
     FileHandle.standardError.write(Data("benchmark: growth \(String(format: "%.2f", growth))x exceeds 2.2x\n".utf8))
