@@ -25,6 +25,8 @@ struct BidiTestCase {
     var bitset: Int
     /// The 1-based line number in BidiTest.txt, for the expected-failures list.
     var lineNumber: Int
+    /// The raw data line's text, for diagnostics.
+    var rawLine: String
 }
 
 /// Parse BidiTest.txt into test cases. Returns the cases and the total line
@@ -68,7 +70,8 @@ func parseBidiTest(_ text: String) -> (cases: [BidiTestCase], totalLines: Int) {
             classes: classNames,
             expectedLevels: blockLevels,
             bitset: bitset,
-            lineNumber: blockStartLine))
+            lineNumber: lineNumber,
+            rawLine: line))
     }
     return (cases, lineNumber)
 }
@@ -158,7 +161,7 @@ final class BidiTestExplicitTests: XCTestCase {
             } else {
                 failed += 1
                 if firstFailures.count < 5 {
-                    firstFailures.append("line \(c.lineNumber): \(c.classes.joined(separator: " ")) base=\(baseLevel) got=\(levels) want=\(c.expectedLevels)")
+                    firstFailures.append("line \(c.lineNumber): [\(c.rawLine)] base=\(baseLevel) got=\(levels) want=\(c.expectedLevels)")
                 }
             }
         }
