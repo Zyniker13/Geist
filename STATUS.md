@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M2 (Explicit levels and directions) — X1-X10 implemented; harness now mirrors the reference semantics exactly.
-- **Last done:** the BidiTest.txt harness was rewritten to the oracle's true semantics, verified against the ImageScript reference implementation (which ships the identical 18.0.0 file and passes both oracles): each set bitset bit is run as its own paragraph (1 = auto via P2/P3, 2 = LTR base 0, 4 = RTL base 1), every run must match the block's `@Levels`, and `x` positions are not compared. The M2 gate is now L, R, B, and the explicit controls; AL is excluded because W3 (M3) turns it into R before levels resolve. 9672 explicit cases pass. Pushed, CI green.
+- **Current milestone:** M3 (Weak types) — W1-W7 implemented over isolating run sequences; wiring them into the resolver.
+- **Last done:** M3 step 1 (isolating run sequences, X10/BD13) and step 2 (W1-W7 with eight unit tests) pushed, CI green. The resolver was then aligned with the reference architecture: X9 removes only the five explicit formats and BN (the isolate controls stay and chain sequences), FSI takes its first-strong direction (or the paragraph's), PDI carries the enclosing level, and PDF respects the overflow counters.
 - **Blocked on:** nothing.
-- **Next step:** M3 (weak types W1-W7), then M4 (neutrals, brackets, I1/I2). The remaining explicit-case failures all decompose into rules that land in M3/M4 — see below.
+- **Next step:** finish wiring the weak rules into `resolveLevels` over the sequences (the M3 gate), then M4 (neutrals N0/N1/N2 with the bracket pairs, and I1/I2).
 
 ## Why the remaining 23469 explicit failures stay for M3/M4
 

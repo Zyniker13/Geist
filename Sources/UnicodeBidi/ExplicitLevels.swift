@@ -1,23 +1,20 @@
 // The Unicode Bidirectional Algorithm's explicit-level and direction rules
-// (X1 to X10) and the isolating run sequence (X10, BD13) — M2.
+// (X1 to X10) — M2, with the FSI first-strong rule completed in M3.
 //
 // This module resolves the embedding level of every character in a paragraph
 // from the explicit directional controls (LRE, RLE, LRO, RLO, PDF, LRI, RLI,
 // FSI, PDI), the directional status stack with its depth limit (125) and
-// overflow counters (X5a to X5c, X6a, X7), the removed characters (X9), and
-// the isolating run sequence with its sos and eos (X10, BD13).
+// overflow counters (X5a to X5c, X6a, X7), and the FSI's first-strong rule.
 //
-// The weak (W) and neutral (N) rules and the bracket-pair rules are M3/M4;
-// this module produces the levels that depend only on the explicit controls
-// and the character classes that need no weak/neutral resolution. The
-// isolating run sequences (X10, BD13) that the weak rules resolve over are
-// built in IsolatingRunSequences.swift.
+// The removed characters (X9) and the isolating run sequences (X10, BD13)
+// are built in IsolatingRunSequences.swift; the weak (W) rules are in
+// WeakTypes.swift; the neutral (N) rules and the bracket-pair rules are M4.
 
 /// Resolve the embedding level of every character in `paragraph`, given the
 /// paragraph's base level (from P2/P3). Returns one level per Unicode scalar
-/// in the paragraph. Characters removed by X9 (the directional controls and
-/// the isolate formatting characters) are marked with a sentinel level of
-/// -1; the caller filters them out.
+/// in the paragraph: the characters X9 removes (the five explicit directional
+/// formats and the boundary neutrals) get -1, and every other character gets
+/// its embedding level — the stack top, adjusted by an active override (X8).
 ///
 /// The directional status stack has a depth limit of 125 (X5a to X5c). When
 /// the stack overflows, the overflow isolate/embedding counters (X6a, X7)
@@ -44,39 +41,14 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
     // The maximum depth of the directional status stack (X5a).
     let maxDepth = 125
 
-    // X9: the removed characters (the directional controls and the isolate
-    // formatting characters). They get level -1 and are not part of any
-    // isolating run sequence.
-    func isRemoved(_ s: Unicode.Scalar) -> Bool {
-        switch s.value {
-        case 0x202A, 0x202B, 0x202C, 0x202D, 0x202E,  // LRO, RLO, PDF, LRE, RLE
-             0x2066, 0x2067, 0x2068, 0x2069:          // LRI, RLI, FSI, PDI
-            return true
-        default:
-            return false
-        }
-    }
-
     var i = 0
     while i < scalars.count {
         let s = scalars[i]
         let top = stack[stack.count - 1]
 
-        // Every directional control gets the level of the embedding or
-        // isolate it belongs to — the level of the stack top *before* the
-        // control pushes its own entry. This is the level the UBA assigns
-        // the control for the level comparison; X9 removes the control from
-        // the output, which M5's reorder check handles.
-        switch s.value {
-        case 0x202A, 0x202B, 0x202C, 0x202D, 0x202E,  // LRO, RLO, PDF, LRE, RLE
-             0x2066, 0x2067, 0x2068, 0x2069:          // LRI, RLI, FSI, PDI
-            levels[i] = top.level
-        default:
-            break
-        }
-
         switch s.value {
         case 0x202D:  // LRO: explicit left-to-right override
+            levels[i] = top.level
             if stack.count < maxDepth {
                 stack.append(StatusEntry(level: top.level, override: 1, isolate: false))
             } else {
@@ -85,6 +57,7 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
             i += 1
 
         case 0x202E:  // RLO: explicit right-to-left override
+            levels[i] = top.level
             if stack.count < maxDepth {
                 stack.append(StatusEntry(level: top.level, override: 2, isolate: false))
             } else {
@@ -93,12 +66,16 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
             i += 1
 
         case 0x202C:  // PDF: pop directional formatting
-            if stack.count > 1 {
+            levels[i] = top.level
+            if overflowEmbeddingCount > 0 {
+                overflowEmbeddingCount -= 1
+            } else if stack.count > 1 {
                 stack.removeLast()
             }
             i += 1
 
         case 0x202A:  // LRE: left-to-right embedding
+            levels[i] = top.level
             if stack.count < maxDepth {
                 let newLevel = nextEvenLevel(top.level)
                 stack.append(StatusEntry(level: newLevel, override: 0, isolate: false))
@@ -108,6 +85,7 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
             i += 1
 
         case 0x202B:  // RLE: right-to-left embedding
+            levels[i] = top.level
             if stack.count < maxDepth {
                 let newLevel = nextOddLevel(top.level)
                 stack.append(StatusEntry(level: newLevel, override: 0, isolate: false))
@@ -117,6 +95,7 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
             i += 1
 
         case 0x2066:  // LRI: left-to-right isolate
+            levels[i] = top.level
             if stack.count < maxDepth {
                 let newLevel = nextEvenLevel(top.level)
                 stack.append(StatusEntry(level: newLevel, override: 0, isolate: true))
@@ -126,6 +105,7 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
             i += 1
 
         case 0x2067:  // RLI: right-to-left isolate
+            levels[i] = top.level
             if stack.count < maxDepth {
                 let newLevel = nextOddLevel(top.level)
                 stack.append(StatusEntry(level: newLevel, override: 0, isolate: true))
@@ -134,13 +114,14 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
             }
             i += 1
 
-        case 0x2068:  // FSI: first strong isolate
+        case 0x2068:  // FSI: first strong isolate. Its direction is the first
+            // strong character type inside the isolate (skipping nested
+            // isolates), or the paragraph level's direction when there is
+            // none (X8 gives the isolate's content the paragraph direction).
+            levels[i] = top.level
+            let fsiRTL = (firstStrongDirection(in: scalars, from: i + 1) ?? (baseLevel % 2 == 1 ? 1 : 0)) == 1
             if stack.count < maxDepth {
-                // FSI takes the direction of the first strong character inside
-                // it, or the paragraph level if there is none. For M2 we treat
-                // it as LRI (the weak/neutral resolution that finds the first
-                // strong is M3/M4); the isolate level is even for now.
-                let newLevel = nextEvenLevel(top.level)
+                let newLevel = fsiRTL ? nextOddLevel(top.level) : nextEvenLevel(top.level)
                 stack.append(StatusEntry(level: newLevel, override: 0, isolate: true))
             } else {
                 overflowIsolateCount += 1
@@ -148,6 +129,7 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
             i += 1
 
         case 0x2069:  // PDI: pop directional isolate
+            levels[i] = stack.count > 1 ? stack[stack.count - 2].level : top.level
             if stack.count > 1 {
                 stack.removeLast()
             }
@@ -155,25 +137,57 @@ public func resolveLevels(of paragraph: String, baseLevel: Int) -> [Int] {
 
         default:
             // A non-control character: its level is the top of the stack,
-            // adjusted by the override if one is active.
-            let cls = bidiClass(of: s)
+            // adjusted by the override if one is active (X8).
             var level = top.level
             if top.override == 1 {
-                // LTR override: even level.
                 level = nextEvenLevel(top.level)
             } else if top.override == 2 {
-                // RTL override: odd level.
                 level = nextOddLevel(top.level)
             }
             // X5a: the level is capped at maxDepth.
             if level > maxDepth { level = maxDepth }
-            levels[i] = level
-            _ = cls  // the class is used by the weak/neutral rules (M3/M4)
+            levels[i] = isRemovedByX9(s) ? -1 : level
             i += 1
         }
     }
 
     return levels
+}
+
+/// The first strong character direction inside an isolate: scan from `start`
+/// for the first L, R, or AL, skipping nested isolates and their content.
+/// Returns 1 for R/AL, 0 for L, or nil when the isolate ends (or the
+/// paragraph does) with no strong character.
+func firstStrongDirection(in scalars: [Unicode.Scalar], from start: Int) -> Int? {
+    var i = start
+    var depth = 0
+    while i < scalars.count {
+        let s = scalars[i]
+        switch s.value {
+        case 0x2066, 0x2067, 0x2068:  // LRI, RLI, FSI
+            depth += 1
+            i += 1
+        case 0x2069:  // PDI
+            if depth == 0 { return nil }  // the isolate ended with no strong
+            depth -= 1
+            i += 1
+        case 0x000A:  // B: the paragraph ends
+            return nil
+        default:
+            let cls = bidiClass(of: s)
+            switch cls {
+            case .leftToRight:
+                if depth == 0 { return 0 }
+                i += 1
+            case .rightToLeft, .arabicLetter:
+                if depth == 0 { return 1 }
+                i += 1
+            default:
+                i += 1
+            }
+        }
+    }
+    return nil
 }
 
 /// The next even level >= the given level (for LRE/LRI and even overrides).
