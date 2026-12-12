@@ -41,11 +41,21 @@ public func resolveParagraphLevels(of paragraph: String, baseLevel: Int) -> [Int
         // 1. The weak rules (W1-W7).
         t = resolveWeakTypes(t, sos: seq.sos, eos: seq.eos)
 
-        // 2. The neutral rules (N1, N2): a run of neutral types takes the
+        // 2. The bracket pairs (N0, BD14-BD16): a paired bracket takes the
+        // embedding direction unless the inside and the type before the pair
+        // agree on the other one. The original classes identify the marks
+        // that follow a changed bracket.
+        let embedding: BidiClass = (seq.level % 2 == 1) ? .rightToLeft : .leftToRight
+        let seqCodePoints = seq.indices.map { scalars[$0].value }
+        let seqOriginalTypes = seq.indices.map { bidiClass(of: scalars[$0]) }
+        applyBracketPairRule(types: &t, codePoints: seqCodePoints,
+                             originalTypes: seqOriginalTypes,
+                             sos: seq.sos, embedding: embedding)
+
+        // 3. The neutral rules (N1, N2): a run of neutral types takes the
         // direction of the strong types around it, or the embedding
         // direction when they differ. The isolate controls and PDI count as
         // neutral here (their types were set by X8 or stay as controls).
-        let embedding: BidiClass = (seq.level % 2 == 1) ? .rightToLeft : .leftToRight
         var k = 0
         while k < m {
             guard isNeutralType(t[k]) else { k += 1; continue }
@@ -58,7 +68,7 @@ public func resolveParagraphLevels(of paragraph: String, baseLevel: Int) -> [Int
             k = end
         }
 
-        // 3. The implicit levels (I1, I2).
+        // 4. The implicit levels (I1, I2).
         for j in 0..<m {
             let i = seq.indices[j]
             if levels[i] < 0 { continue }  // removed; stays -1

@@ -41,16 +41,17 @@ struct IsolatingRunSequenceEntry {
 }
 
 /// The characters X9 removes before the level runs are built: the five
-/// explicit directional formats (LRE, RLE, PDF, LRO, RLO) and the boundary
-/// neutrals (BN). The isolate controls (LRI, RLI, FSI, PDI) are not removed;
-/// they stay in the runs and give the sos/eos their isolate semantics.
+/// explicit directional formats (LRE, RLE, PDF, LRO, RLO) and every
+/// boundary-neutral character (class BN, not just U+200B — the oracle has
+/// no ZWJ-between-Hebrew exception). The isolate controls (LRI, RLI, FSI,
+/// PDI) are not removed; they stay in the runs and give the sos/eos their
+/// isolate semantics.
 func isRemovedByX9(_ scalar: Unicode.Scalar) -> Bool {
     switch scalar.value {
-    case 0x202A, 0x202B, 0x202C, 0x202D, 0x202E,  // LRE, RLE, PDF, LRO, RLO
-         0x200B:                                   // BN
+    case 0x202A, 0x202B, 0x202C, 0x202D, 0x202E:  // LRE, RLE, PDF, LRO, RLO
         return true
     default:
-        return false
+        return bidiClass(of: scalar) == .boundaryNeutral
     }
 }
 
