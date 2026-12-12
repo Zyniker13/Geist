@@ -1,0 +1,8 @@
+# Expected failures
+
+One line number and reason per line. The harness fails if a listed line
+starts passing, so this list only ever shrinks.
+
+M0: the bidirectional algorithm is not implemented yet, so every conformance
+line is expected to fail. The harness counts the lines and checks this list;
+it does not yet run the algorithm, so no individual line numbers are listed.
