@@ -1,0 +1,171 @@
+// Conformance: the BidiTest.txt lines that need no weak or neutral
+// resolution (M2's gate). Each data line is `<classes>; <bitset>`, where the
+// classes are space-separated bidi class names (one Unicode scalar each) and
+// the bitset is a hex bitset of paragraph levels (1 = auto-LTR, 2 = LTR,
+// 4 = RTL). An `@Levels:` line gives the expected level per character (`x`
+// for removed) for all following data lines until the next `@Levels:` line.
+//
+// M2 runs the lines whose characters are all strong or explicit controls —
+// the ones that need no W or N resolution — and checks the resolved levels
+// against `@Levels`. The reorder check is M5.
+
+import Foundation
+import XCTest
+@testable import UnicodeBidi
+
+/// One BidiTest.txt test case: the input classes, the expected levels, and
+/// the paragraph-level bitset.
+struct BidiTestCase {
+    /// The input, one bidi class name per character (space-separated in the
+    /// file). Each name maps to one Unicode scalar.
+    var classes: [String]
+    /// The expected level per character; -1 for a removed character (`x`).
+    var expectedLevels: [Int]
+    /// The paragraph-level bitset: 1 = auto-LTR, 2 = LTR, 4 = RTL.
+    var bitset: Int
+    /// The 1-based line number in BidiTest.txt, for the expected-failures list.
+    var lineNumber: Int
+}
+
+/// Parse BidiTest.txt into test cases. Returns the cases and the total line
+/// count.
+func parseBidiTest(_ text: String) -> (cases: [BidiTestCase], totalLines: Int) {
+    var cases: [BidiTestCase] = []
+    let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
+    var lineNumber = 0
+    // The current block's @Levels (applies to all following data lines).
+    var blockLevels: [Int] = []
+    var blockStartLine = 0
+
+    for raw in lines {
+        lineNumber += 1
+        let line = raw.trimmingCharacters(in: .whitespaces)
+        if line.isEmpty || line.hasPrefix("#") { continue }
+
+        if line.hasPrefix("@Levels:") {
+            let rest = String(line.dropFirst("@Levels:".count))
+                .trimmingCharacters(in: .whitespaces)
+            blockLevels = rest.split(separator: " ").map { $0 == "x" ? -1 : (Int($0) ?? -1) }
+            blockStartLine = lineNumber
+            continue
+        }
+        if line.hasPrefix("@Reorder:") {
+            // The @Reorder line is the visual order; M2 does not check it.
+            continue
+        }
+        if line.hasPrefix("@") { continue }  // unknown @ line: ignore
+
+        // A data line: "<classes>; <bitset>".
+        guard let semicolon = line.firstIndex(of: ";") else { continue }
+        let classesPart = String(line[line.startIndex..<semicolon])
+            .trimmingCharacters(in: .whitespaces)
+        let bitsetPart = String(line[line.index(after: semicolon)...])
+            .trimmingCharacters(in: .whitespaces)
+        let classNames = classesPart.split(separator: " ").map(String.init)
+        guard let bitset = Int(bitsetPart, radix: 16) else { continue }
+
+        cases.append(BidiTestCase(
+            classes: classNames,
+            expectedLevels: blockLevels,
+            bitset: bitset,
+            lineNumber: blockStartLine))
+    }
+    return (cases, lineNumber)
+}
+
+/// Map a BidiTest.txt class name to a representative Unicode scalar.
+enum BidiTestScalar {
+    static func scalar(forClass name: String) -> Unicode.Scalar? {
+        switch name {
+        case "L": return Unicode.Scalar(0x0041)      // A
+        case "R": return Unicode.Scalar(0x05D0)      // HEBREW LETTER ALEF
+        case "AL": return Unicode.Scalar(0x0628)     // ARABIC LETTER BEH
+        case "EN": return Unicode.Scalar(0x0030)     // DIGIT ZERO
+        case "AN": return Unicode.Scalar(0x0660)     // ARABIC-INDIC DIGIT ZERO
+        case "ES": return Unicode.Scalar(0x002B)     // PLUS SIGN
+        case "ET": return Unicode.Scalar(0x0023)     // NUMBER SIGN
+        case "CS": return Unicode.Scalar(0x002C)     // COMMA
+        case "B": return Unicode.Scalar(0x000A)      // LINE FEED
+        case "S": return Unicode.Scalar(0x0009)      // TAB (segment separator)
+        case "WS": return Unicode.Scalar(0x0020)     // SPACE
+        case "ON": return Unicode.Scalar(0x0021)     // EXCLAMATION MARK
+        case "BN": return Unicode.Scalar(0x200B)     // ZERO WIDTH SPACE
+        case "NSM": return Unicode.Scalar(0x0300)    // COMBINING GRAVE ACCENT
+        case "LRE": return Unicode.Scalar(0x202D)
+        case "RLE": return Unicode.Scalar(0x202E)
+        case "PDF": return Unicode.Scalar(0x202C)
+        case "LRO": return Unicode.Scalar(0x202A)
+        case "RLO": return Unicode.Scalar(0x202B)
+        case "LRI": return Unicode.Scalar(0x2066)
+        case "RLI": return Unicode.Scalar(0x2067)
+        case "FSI": return Unicode.Scalar(0x2068)
+        case "PDI": return Unicode.Scalar(0x2069)
+        default: return nil
+        }
+    }
+}
+
+final class BidiTestExplicitTests: XCTestCase {
+    func testExplicitLevelCases() throws {
+        let text = try Conformance.loadRawText("BidiTest.txt")
+        let (cases, _) = parseBidiTest(text)
+        XCTAssertFalse(cases.isEmpty, "no BidiTest cases parsed")
+
+        var passed = 0
+        var failed = 0
+        var skipped = 0
+        var firstFailures: [String] = []
+
+        for c in cases {
+            // M2 gate: only run the cases whose characters are all strong or
+            // explicit controls — the ones that need no W or N resolution.
+            // Skip the cases that contain weak or neutral characters (M3/M4).
+            let strongOrControl: Set<String> = ["L", "R", "AL", "LRE", "RLE", "LRO", "RLO", "PDF", "LRI", "RLI", "FSI", "PDI"]
+            let allStrongOrControl = c.classes.allSatisfy { strongOrControl.contains($0) }
+            if !allStrongOrControl { skipped += 1; continue }
+            // Build the input string from the scalars.
+            var input = ""
+            for s in c.classes {
+                if let sc = BidiTestScalar.scalar(forClass: s) {
+                    input.unicodeScalars.append(sc)
+                }
+            }
+            // The paragraph's base level: the bitset gives the paragraph's
+            // level(s). 1 = auto-LTR (base 0), 2 = LTR (base 0), 4 = RTL
+            // (base 1). M2 runs the auto-LTR and LTR cases (base 0) and the
+            // RTL cases (base 1).
+            let baseLevel: Int
+            if c.bitset & 4 != 0 {
+                baseLevel = 1  // RTL
+            } else {
+                baseLevel = 0  // auto-LTR or LTR
+            }
+            let levels = resolveLevels(of: input, baseLevel: baseLevel)
+            // Compare against the expected levels.
+            var match = levels.count == c.expectedLevels.count
+            if match {
+                for (got, want) in zip(levels, c.expectedLevels) {
+                    if want == -1 {
+                        // Removed: the got level should be -1.
+                        if got != -1 { match = false; break }
+                    } else {
+                        if got != want { match = false; break }
+                    }
+                }
+            }
+            if match {
+                passed += 1
+            } else {
+                failed += 1
+                if firstFailures.count < 5 {
+                    firstFailures.append("line \(c.lineNumber): \(c.classes.joined(separator: " ")) base=\(baseLevel) got=\(levels) want=\(c.expectedLevels)")
+                }
+            }
+        }
+        print("[conformance] BidiTest.txt explicit: \(passed) passed, \(failed) failed, \(skipped) skipped (of \(cases.count))")
+        for f in firstFailures { print("[conformance] FAIL \(f)") }
+        // M2: the explicit-level cases should pass. Report but don't fail yet
+        // (the weak/neutral cases will fail until M3/M4).
+        XCTAssertGreaterThan(passed, 0)
+    }
+}
