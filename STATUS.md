@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M5 (Lines and reordering) — done: every line of both files passes including the visual order, `expected-failures.txt` is empty, and the unit tests cover a paragraph split into several lines. check.sh green on `457a1d9`.
-- **Last done:** L2's visual order (`visualOrder`) is checked against both oracles' order fields (BidiTest.txt `@Reorder`, BidiCharacterTest.txt field 4): 490846/490846 and 91707/91707. The public API landed: `resolveText` returns the levels, the visual runs (scalar range, level, direction), the visual order, and the index maps in both Unicode scalars and UTF-16 offsets; `resolveParagraphLevels` takes caller-given line ranges so L1 applies per line; the L3 option joins combining marks and the L4 option applies the mirroring glyphs. Seven unit tests cover a single line, an RTL reversal, a multi-line paragraph, the UTF-16 maps, and both options. `expected-failures.txt` is empty.
+- **Current milestone:** M6 (Performance and limits) — done: the benchmark, `docs/PERF.md`, and the pathological-input tests are in; check.sh green on `cc6ad55` (46 unit tests, both oracles, `expected-failures.txt` empty, quick benchmark growth 2.11x under the 2.2x limit).
+- **Last done:** the `bidi-benchmark` executable resolves and reorders 10 MB of mixed Latin, Hebrew, Arabic, digits, and brackets (with embeddings and isolates) in release mode and checks the 5 MB -> 10 MB growth stays under 2.2x, exiting non-zero when it does; `scripts/check.sh` runs it in quick mode. `docs/PERF.md` records the release-mode numbers: ~2.6 MB/s on mixed content, growth 2.01x (linear). The pathological-input tests cover 100,000 nested isolates, 100,000 unmatched brackets (BD16's stack of 63), a large no-strong paragraph (P3), the depth limit of 125, and the bracket stack limit — all linear with no stack overflow. The 10 MB no-strong case moved to the benchmark so the suite builds its inputs quickly (the pathological tests went from 141 s to 10.6 s).
 - **Blocked on:** nothing.
-- **Next step:** M6 (Performance and limits): the 10 MB benchmark and `docs/PERF.md` in release mode, the ≤ 2.2× growth from 5 MB to 10 MB, and the pathological inputs (100,000 nested isolates, 100,000 unmatched brackets, a 10 MB paragraph with no strong characters) staying linear with no stack overflow. Then M7 (README API guide, CHANGELOG, tag v0.1.0).
+- **Next step:** M7 (Documentation and 0.1.0): the README API guide with examples verified against the real API by a test, `CHANGELOG.md`, and tag `v0.1.0` on a commit whose CI is green on both platforms, with `expected-failures.txt` still empty. Then list "Move to BITS-Freeware" under Needs the Maintainer.
 
 ## Starting pass counts (2026-12-12)
 
@@ -15,7 +15,7 @@ harness loads both files and counts the data lines:
 | BidiTest.txt | 493502 | 0 |
 | BidiCharacterTest.txt | 91707 | 0 |
 
-`expected-failures.txt` is now empty (M5): every line of both files passes,
+`expected-failures.txt` is empty (since M5): every line of both files passes,
 levels and visual order.
 
 ## Needs the Maintainer
@@ -38,3 +38,5 @@ levels and visual order.
   fully passes (91707/91707); both oracles green.
 - 2026-12-12: M5 L2 visual order on both oracles, the public API (visual
   runs, index maps, line ranges, L3/L4 options): expected-failures empty.
+- 2026-12-12: M6 benchmark + PERF.md + pathological tests: growth 2.01x
+  (linear), quick mode in check.sh.
