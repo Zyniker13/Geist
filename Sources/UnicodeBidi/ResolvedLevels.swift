@@ -1,27 +1,40 @@
 // The full level resolution of the Unicode Bidirectional Algorithm: the X
 // stage (ExplicitLevels.swift), the weak rules over the isolating run
-// sequences (WeakTypes.swift), the neutral rules N1 and N2, and the implicit
-// levels I1 and I2. The bracket pairs (N0, BD14-BD16) are the remaining
-// piece and land next; until then the pipeline runs without them.
+// sequences (WeakTypes.swift), the bracket pairs (N0, BracketPairs.swift),
+// the neutral rules N1 and N2, and the implicit levels I1 and I2.
 //
 // The pipeline per isolating run sequence:
 //   1. the weak rules rewrite the sequence's types (W1-W7),
-//   2. the neutral rules resolve each run of neutral types between the
+//   2. the bracket pairs resolve each paired bracket (N0, BD14-BD16),
+//   3. the neutral rules resolve each run of neutral types between the
 //      strong types around it (N1: same direction on both sides takes it;
 //      N2: otherwise the embedding direction),
-//   3. the implicit levels raise each character's level by the parity of the
+//   4. the implicit levels raise each character's level by the parity of the
 //      sequence: in an odd sequence L/EN/AN go up 1; in an even sequence R
 //      goes up 1 and EN/AN go up 2 (I1, I2).
+//
+// L1 (the line rule) runs over the caller-given line range afterwards; the
+// library does not break lines itself (M5).
 //
 // The characters X9 removes (the five explicit formats and the boundary
 // neutrals) end at level -1, whatever their X-stage level was.
 
-/// Resolve the levels of every character in `paragraph`, given the
-/// paragraph's base level (from P2/P3). Returns one level per Unicode scalar:
-/// -1 for the X9-removed characters, the resolved level for the rest.
-public func resolveParagraphLevels(of paragraph: String, baseLevel: Int) -> [Int] {
-    let scalars = Array(paragraph.unicodeScalars)
-    guard !scalars.isEmpty else { return [] }
+/// Resolve the levels of the characters in `start..<end` of `paragraph`,
+/// given the paragraph's base level (from P2/P3). Returns one level per
+/// Unicode scalar in the range: -1 for the X9-removed characters, the
+/// resolved level for the rest.
+///
+/// The line rule L1 applies to the range as one line: the segment and
+/// paragraph separators take the paragraph level, and the trailing
+/// whitespace and isolate formatting characters take it too.
+public func resolveParagraphLevels(of paragraph: String,
+                                   baseLevel: Int,
+                                   range: Range<Int>? = nil) -> [Int] {
+    let allScalars = Array(paragraph.unicodeScalars)
+    let start = range?.lowerBound ?? 0
+    let end = range?.upperBound ?? allScalars.count
+    guard start < end, end <= allScalars.count else { return [] }
+    let scalars = Array(allScalars[start..<end])
 
     // The X stage: embedding levels and X8-adjusted types.
     let stage = xStage(scalars: scalars, baseLevel: baseLevel)
@@ -91,15 +104,14 @@ public func resolveParagraphLevels(of paragraph: String, baseLevel: Int) -> [Int
             }
         }
 
-        // Write the resolved types back (the N rules' results feed N0 later).
+        // Write the resolved types back.
         for j in 0..<m { types[seq.indices[j]] = t[j] }
     }
 
     // X9: the removed characters end at -1.
     for i in scalars.indices where isRemovedByX9(scalars[i]) { levels[i] = -1 }
 
-    // L1: the line rule. BidiTest.txt is a single line per its header, so the
-    // whole paragraph is one range; M5 gives the caller line ranges.
+    // L1: the line rule over the range as one line.
     let originalClasses = scalars.map { bidiClass(of: $0) }
     applyLineRuleL1(levels: &levels, types: originalClasses,
                     start: 0, end: scalars.count, paragraphLevel: baseLevel)
