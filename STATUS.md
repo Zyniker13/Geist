@@ -1,13 +1,13 @@
 # Status
 
-- **Current milestone:** M7 (Documentation and 0.1.0) — done: the README API guide with examples verified by a test, `CHANGELOG.md`, and tag `v0.1.0` on `8042c8f` whose CI is green on both platforms; `expected-failures.txt` is empty. All milestones M0–M7 are complete.
+- **Current milestone:** M8 (Harden the gates, 0.1.1). M0 to M7 are done and `v0.1.0` is tagged, but a review found the conformance tests can't fail on a regression; see ROADMAP M8.
 - **Last done:** the README documents the public API with concrete examples; every example that shows a result is verified against the real API by `ReadmeExampleTests` (six tests). `CHANGELOG.md` records 0.1.0. Tag `v0.1.0` is pushed on `8042c8f` (CI green: 52 unit tests, both oracles passing, `expected-failures.txt` empty, benchmark growth 1.98x under the 2.2x limit).
 - **Blocked on:** nothing.
-- **Next step:** none — the roadmap is complete. The remaining item is the maintainer's: move the repository to BITS-Freeware (see below).
+- **Next step:** M8 step 1: make both conformance tests fail on any unlisted failing line.
 
 ## Needs the Maintainer
 
-- Move the repository to BITS-Freeware (the ROADMAP's M7 closing step). The library is complete, tagged `v0.1.0`, and green on both platforms; the move is a GitHub setting I cannot change.
+- Nothing yet. The move to BITS-Freeware waits for M8.
 
 ## Starting pass counts (2026-12-12)
 
@@ -42,3 +42,4 @@ levels and visual order.
   (linear), quick mode in check.sh.
 - 2026-12-12: M7 README API guide + examples test, CHANGELOG, tag v0.1.0 on
   8042c8f (CI green). Roadmap complete.
+- 2026-12-12: review of 0.1.0: oracles pass, but the tests only assert passed > 0 and bypass the public API; M8 added.
