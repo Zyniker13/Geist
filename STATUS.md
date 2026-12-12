@@ -1,17 +1,9 @@
 # Status
 
-- **Current milestone:** M4 (Neutrals and bracket pairs) — done: both oracles fully pass (BidiTest.txt 490846/490846, BidiCharacterTest.txt resolved levels 91707/91707), check.sh green, CI green on `0e2d152`.
-- **Last done:** N0 with the bracket-pair identification (BD14-BD16): each pair takes the embedding direction unless the inside strong type and the type before the pair agree on the other one; BD14 pairs via a stack, BD15 canonicalises the angle brackets (U+2329/232A pair with U+3008/3009), BD16 caps nesting at 63; non-spacing marks after a changed bracket take its type. X9 now removes every class-BN character, not just U+200B (the oracle has no ZWJ-between-Hebrew exception). The BidiCharacterTest harness runs the resolved levels of every line.
+- **Current milestone:** M5 (Lines and reordering) — done: every line of both files passes including the visual order, `expected-failures.txt` is empty, and the unit tests cover a paragraph split into several lines. check.sh green on `457a1d9`.
+- **Last done:** L2's visual order (`visualOrder`) is checked against both oracles' order fields (BidiTest.txt `@Reorder`, BidiCharacterTest.txt field 4): 490846/490846 and 91707/91707. The public API landed: `resolveText` returns the levels, the visual runs (scalar range, level, direction), the visual order, and the index maps in both Unicode scalars and UTF-16 offsets; `resolveParagraphLevels` takes caller-given line ranges so L1 applies per line; the L3 option joins combining marks and the L4 option applies the mirroring glyphs. Seven unit tests cover a single line, an RTL reversal, a multi-line paragraph, the UTF-16 maps, and both options. `expected-failures.txt` is empty.
 - **Blocked on:** nothing.
-- **Next step:** M5 (Lines and reordering): L2's reversal into visual order, L3/L4 (combining marks, mirroring) as options, the caller-given line ranges, the visual-runs API (range, level, direction per run), and the visual index map in both Unicode scalars and UTF-16 offsets. The `@Reorder` fields of both oracles are the gate.
-
-## M5's gate (next)
-
-Both oracle files carry a visual-order field (BidiTest.txt `@Reorder:`,
-BidiCharacterTest.txt field 4). M5 adds `visualOrder(levels)` (reverse runs
-from the highest level down to the lowest odd one, X9-removed characters
-left out), the line-range API, the visual-run API, and the index map; then
-`expected-failures.txt` must be empty.
+- **Next step:** M6 (Performance and limits): the 10 MB benchmark and `docs/PERF.md` in release mode, the ≤ 2.2× growth from 5 MB to 10 MB, and the pathological inputs (100,000 nested isolates, 100,000 unmatched brackets, a 10 MB paragraph with no strong characters) staying linear with no stack overflow. Then M7 (README API guide, CHANGELOG, tag v0.1.0).
 
 ## Starting pass counts (2026-12-12)
 
@@ -23,8 +15,8 @@ harness loads both files and counts the data lines:
 | BidiTest.txt | 493502 | 0 |
 | BidiCharacterTest.txt | 91707 | 0 |
 
-`expected-failures.txt` lists no individual lines yet (M0 only counts); as
-milestones land, each expected-to-fail line is listed there with its reason.
+`expected-failures.txt` is now empty (M5): every line of both files passes,
+levels and visual order.
 
 ## Needs the Maintainer
 
@@ -44,3 +36,5 @@ milestones land, each expected-to-fail line is listed there with its reason.
   restructure, PDI guards: BidiTest.txt fully passes (490846/490846).
 - 2026-12-12: M4 N0/BD14-BD16 and class-BN X9 removal: BidiCharacterTest.txt
   fully passes (91707/91707); both oracles green.
+- 2026-12-12: M5 L2 visual order on both oracles, the public API (visual
+  runs, index maps, line ranges, L3/L4 options): expected-failures empty.
