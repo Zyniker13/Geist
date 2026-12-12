@@ -9,16 +9,9 @@
 //
 // The weak (W) and neutral (N) rules and the bracket-pair rules are M3/M4;
 // this module produces the levels that depend only on the explicit controls
-// and the character classes that need no weak/neutral resolution.
-
-/// The directional status of an isolating run sequence entry (BD13): the
-/// override direction, the embedding level, and the locale.
-struct IsolatingRunSequence {
-    /// The range of character indices this sequence covers.
-    var range: Range<Int>
-    /// The level of the sequence (the embedding level of the isolate).
-    var level: Int
-}
+// and the character classes that need no weak/neutral resolution. The
+// isolating run sequences (X10, BD13) that the weak rules resolve over are
+// built in IsolatingRunSequences.swift.
 
 /// Resolve the embedding level of every character in `paragraph`, given the
 /// paragraph's base level (from P2/P3). Returns one level per Unicode scalar
