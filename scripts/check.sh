@@ -31,4 +31,10 @@ if [ "$QUICK" -eq 0 ]; then
   }
 fi
 
+echo "== benchmark (quick) =="
+# The M6 gate: the 5 MB -> 10 MB growth must stay under 2.2x. Release mode
+# only; the benchmark exits non-zero when the growth exceeds the limit.
+swift build -c release
+.build/release/bidi-benchmark --quick
+
 echo "== check.sh: OK =="

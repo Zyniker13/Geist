@@ -11,11 +11,17 @@ let package = Package(
     ],
     products: [
         .library(name: "UnicodeBidi", targets: ["UnicodeBidi"]),
+        .executable(name: "bidi-benchmark", targets: ["BidiBenchmark"]),
     ],
     targets: [
         .target(
             name: "UnicodeBidi",
             path: "Sources/UnicodeBidi"
+        ),
+        .executableTarget(
+            name: "BidiBenchmark",
+            dependencies: ["UnicodeBidi"],
+            path: "Sources/BidiBenchmark"
         ),
         .testTarget(
             name: "UnicodeBidiTests",
