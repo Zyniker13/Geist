@@ -23,6 +23,10 @@ struct BidiTestCase {
     var expectedLevels: [Int]
     /// The paragraph-level bitset: 1 = auto-LTR, 2 = LTR, 4 = RTL.
     var bitset: Int
+    /// The expected visual order (the block's @Reorder); nil when the block
+    /// has no @Reorder line. Items with a level of `x` are skipped, so the
+    /// list has one index per kept character.
+    var expectedOrder: [Int]?
     /// The 1-based line number in BidiTest.txt, for the expected-failures list.
     var lineNumber: Int
     /// The raw data line's text, for diagnostics.
@@ -35,8 +39,10 @@ func parseBidiTest(_ text: String) -> (cases: [BidiTestCase], totalLines: Int) {
     var cases: [BidiTestCase] = []
     let lines = text.split(separator: "\n", omittingEmptySubsequences: false)
     var lineNumber = 0
-    // The current block's @Levels (applies to all following data lines).
+    // The current block's @Levels and @Reorder (apply to all following data
+    // lines until the next @ line of the same kind).
     var blockLevels: [Int] = []
+    var blockOrder: [Int]? = nil
     var blockStartLine = 0
 
     for raw in lines {
@@ -52,7 +58,14 @@ func parseBidiTest(_ text: String) -> (cases: [BidiTestCase], totalLines: Int) {
             continue
         }
         if line.hasPrefix("@Reorder:") {
-            // The @Reorder line is the visual order; M2 does not check it.
+            let rest = String(line.dropFirst("@Reorder:".count))
+                .trimmingCharacters(in: .whitespaces)
+            // An empty @Reorder (no characters kept) is a real empty list;
+            // "x" tokens are kept-character placeholders and parse to nil,
+            // so filter them out.
+            blockOrder = rest.split(separator: " ").compactMap { token -> Int? in
+                token == "x" ? nil : Int(token)
+            }
             continue
         }
         if line.hasPrefix("@") { continue }  // unknown @ line: ignore
@@ -70,6 +83,7 @@ func parseBidiTest(_ text: String) -> (cases: [BidiTestCase], totalLines: Int) {
             classes: classNames,
             expectedLevels: blockLevels,
             bitset: bitset,
+            expectedOrder: blockOrder,
             lineNumber: lineNumber,
             rawLine: line))
     }
@@ -161,6 +175,7 @@ final class BidiTestExplicitTests: XCTestCase {
             var match = true
             var levels: [Int] = []
             var failedBase = -1
+            var gotOrder: [Int] = []
             for bitLevel in bases {
                 levels = resolveParagraphLevels(of: input, baseLevel: bitLevel)
                 guard levels.count == c.expectedLevels.count else { match = false; failedBase = bitLevel; break }
@@ -172,13 +187,22 @@ final class BidiTestExplicitTests: XCTestCase {
                     if got != want { match = false; failedBase = bitLevel; break }
                 }
                 if !match { break }
+                // The visual order (L2), compared when the block has one.
+                // @Reorder indexes the INPUT string (zero-based), with the
+                // `x` (removed) items skipped — exactly what visualOrder
+                // returns: the input indices of the kept characters, in
+                // display order.
+                if let wantOrder = c.expectedOrder {
+                    gotOrder = visualOrder(levels: levels)
+                    if gotOrder != wantOrder { match = false; failedBase = bitLevel; break }
+                }
             }
             if match {
                 passed += 1
             } else {
                 failed += 1
                 if firstFailures.count < 5 {
-                    firstFailures.append("line \(c.lineNumber): [\(c.rawLine)] bitset=\(c.bitset) base=\(failedBase) got=\(levels) want=\(c.expectedLevels)")
+                    firstFailures.append("line \(c.lineNumber): [\(c.rawLine)] bitset=\(c.bitset) base=\(failedBase) got=\(levels)/\(gotOrder) want=\(c.expectedLevels)/\(c.expectedOrder ?? [])")
                 }
             }
         }
