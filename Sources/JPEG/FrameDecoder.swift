@@ -105,19 +105,21 @@ public func decodeEntropyCodedData(_ bytes: [UInt8],
                         section: "B.2.2")
     }
 
-    // The blocks per component: the frame's geometry divided by the component's
-    // sampling, rounded up (§B.2.2). For a non-subsampled frame every component
-    // has the same block grid.
-    let mcuWidth = frameHeader.components.reduce(0) { $0 + Int($1.horizontalSampling) }
-    let mcuHeight = frameHeader.components.reduce(0) { $0 + Int($1.verticalSampling) }
+    // The blocks per component (§B.2.2): the MCU is 8*maxH by 8*maxV pixels,
+    // where maxH and maxV are the largest sampling factors across the frame's
+    // components. The MCU grid is ceil(width / (8*maxH)) by ceil(height /
+    // (8*maxV)); a component sampled HxV contributes H*V blocks per MCU, so
+    // its block count is the MCU grid times H*V.
+    let maxH = frameHeader.components.map { Int($0.horizontalSampling) }.max() ?? 1
+    let maxV = frameHeader.components.map { Int($0.verticalSampling) }.max() ?? 1
+    let mcusW = (frameHeader.width + 8 * maxH - 1) / (8 * maxH)
+    let mcusH = (frameHeader.height + 8 * maxV - 1) / (8 * maxV)
     var blocksPerComponent: [Int] = []
     for component in frameHeader.components {
-        let w = (frameHeader.width + Int(component.horizontalSampling) - 1) / Int(component.horizontalSampling)
-        let h = (frameHeader.height + Int(component.verticalSampling) - 1) / Int(component.verticalSampling)
-        blocksPerComponent.append(w * h)
+        let h = Int(component.horizontalSampling)
+        let v = Int(component.verticalSampling)
+        blocksPerComponent.append(mcusW * mcusH * h * v)
     }
-    _ = mcuWidth
-    _ = mcuHeight
 
     // Decode each scan's entropy-coded segment. For M1 (baseline sequential),
     // each scan covers the whole frame in raster order: the blocks are the
