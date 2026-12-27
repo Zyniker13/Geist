@@ -93,9 +93,11 @@ public struct ScanDecoder {
         let totalMCUs = mcuRows * mcuColumns
 
         for _ in 0..<totalMCUs {
-            // A restart marker is due every restartInterval MCU rows (T.81,
-            // B.2.3.1).
-            if restartInterval > 0 && mcuIndex > 0 && mcuIndex % (restartInterval * mcuColumns) == 0 {
+            // A restart marker appears after every restartInterval MCUs
+            // (§B.2.3.1, §B.2.4.1): the decoder skips its two-byte token and
+            // resets each component's DC predictor.
+            if restartInterval > 0 && mcuIndex > 0 && mcuIndex % restartInterval == 0 {
+                try reader.skipRestartMarker()
                 dcPredictors = [Int](repeating: 0, count: components.count)
             }
             // Each MCU contributes each component's H*V blocks, in the

@@ -42,6 +42,7 @@ public func decodeEntropyCodedData(_ bytes: [UInt8],
                                    limits: JPEGLimits = .default) throws -> FrameCoefficients {
     var parser = MarkerParser(bytes, limits: limits)
     var header: FrameHeader? = nil
+    var restartInterval = 0
     var quantizationTables: [UInt8: QuantizationTable] = [:]
     var huffmanTables: [UInt8: HuffmanTable] = [:]  // key: (class << 4) | id
     var scans: [(startOffset: Int, marker: JPEGMarker)] = []
@@ -80,6 +81,12 @@ public func decodeEntropyCodedData(_ bytes: [UInt8],
             for table in try parseQuantizationTables(marker) {
                 quantizationTables[table.id] = table
             }
+        case 0xDD:
+            // Define Restart Interval (§B.2.4.1): the number of MCU blocks
+            // between restart markers.
+            if let data = marker.data, data.count >= 2 {
+                restartInterval = (Int(data[0]) << 8) | Int(data[1])
+            }
         case 0xDA:
             // Start Of Scan (§B.2.3): the scan's entropy-coded segment follows.
             // The marker parser must not scan past this point into the
@@ -91,7 +98,7 @@ public func decodeEntropyCodedData(_ bytes: [UInt8],
             // End Of Image (§B.1.1): stop; the rest is trailing data.
             break
         default:
-            break  // other markers (APPn, COM, DRI, ...) are ignored here
+            break  // other markers (APPn, COM, ...) are ignored here
         }
         if marker.code == 0xDA || marker.code == 0xD9 { break }
     }
@@ -161,11 +168,15 @@ public func decodeEntropyCodedData(_ bytes: [UInt8],
                 dcDecoder: try HuffmanDecoder(dcTable),
                 acDecoder: try HuffmanDecoder(acTable)))
         }
-        var decoder = ScanDecoder(components: scanComponents, restartInterval: 0,
+        var decoder = ScanDecoder(components: scanComponents, restartInterval: restartInterval,
                                   mcuRows: mcusH, mcuColumns: mcusW)
         // The segment starts after the scan header (§B.2.3.1): the scan marker's
         // data IS the scan header, and `parser.position` already points past it.
-        let segment = entropySegment(bytes: bytes, from: scan.startOffset, limits: limits)
+        // A scan with a restart interval carries restart markers in its stream,
+        // which the decoder skips at the boundaries.
+        let segment = restartInterval > 0
+            ? entropySegmentWithRestarts(bytes: bytes, from: scan.startOffset, limits: limits)
+            : entropySegment(bytes: bytes, from: scan.startOffset, limits: limits)
         var reader = BitReader(segment)
         let blocks = try decoder.decode(reader: &reader)
         allBlocks.append(contentsOf: blocks)
@@ -218,6 +229,41 @@ func entropySegment(bytes: [UInt8], from start: Int, limits: JPEGLimits) -> [UIn
                 continue
             } else {
                 // A marker: the segment ends here.
+                break
+            }
+        }
+        segment.append(bytes[i])
+        i += 1
+    }
+    return segment
+}
+
+/// The entropy-coded segment of a scan that carries restart markers (§B.2.3.1,
+/// §B.2.4.1): the bytes from `start` up to the next non-restart marker, with
+/// 0xFF00 byte-stuffing undone and restart markers (0xFFD0...0xFFD7) kept as
+/// two-byte tokens (0xFF, 0xD0...0xD7) the scan decoder skips at the restart
+/// boundaries. A non-restart marker (any 0xFF not followed by 0x00, 0xFF, or
+/// 0xD0...0xD7) ends the segment.
+func entropySegmentWithRestarts(bytes: [UInt8], from start: Int,
+                                limits: JPEGLimits) -> [UInt8] {
+    var segment: [UInt8] = []
+    var i = start
+    while i + 1 < bytes.count {
+        if bytes[i] == 0xFF {
+            if bytes[i + 1] == 0x00 {
+                segment.append(0xFF)
+                i += 2
+                continue
+            } else if bytes[i + 1] == 0xFF {
+                i += 1
+                continue
+            } else if (0xD0...0xD7).contains(bytes[i + 1]) {
+                // A restart marker: keep it as a two-byte token.
+                segment.append(0xFF)
+                segment.append(bytes[i + 1])
+                i += 2
+                continue
+            } else {
                 break
             }
         }

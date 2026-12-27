@@ -59,6 +59,30 @@ public struct BitReader {
 
     /// The byte offset of the next unread bit, for error reporting.
     public var offset: Int { bytePosition }
+
+    /// Skip a restart marker's two-byte token (0xFF, 0xDn) at the current byte
+    /// boundary (§B.2.3.1, §B.2.4.1). The restart marker sits at a byte boundary
+    /// in the entropy segment; this discards its two bytes and realigns the
+    /// reader. Throws `JPEGError` when the input ends or the token is not a
+    /// restart marker.
+    public mutating func skipRestartMarker() throws {
+        // Realign to the next byte boundary: discard the partial bits of the
+        // current byte (a restart marker always starts at a byte boundary, so
+        // the bits read so far fill the current byte exactly at the boundary).
+        if bitPosition != 8 && bitPosition != 0 {
+            // Consume the remaining bits of the current byte.
+            bitPosition = 0
+        }
+        guard bytePosition + 2 <= bytes.count else {
+            throw JPEGError(rule: "the scan ends before the restart marker",
+                            offset: bytePosition, section: "B.2.3.1")
+        }
+        guard bytes[bytePosition] == 0xFF, (0xD0...0xD7).contains(bytes[bytePosition + 1]) else {
+            throw JPEGError(rule: "expected a restart marker, found \(String(format: "%02X %02X", bytes[bytePosition], bytes[bytePosition + 1]))",
+                            offset: bytePosition, section: "B.2.3.1")
+        }
+        bytePosition += 2
+    }
 }
 
 /// A Huffman decode table built from a `HuffmanTable` (T.81, B.2.4.3). The
