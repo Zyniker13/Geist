@@ -131,7 +131,7 @@ private func h2v2Fancy(_ grid: [[UInt8]], toW: Int, toH: Int) -> [[UInt8]] {
             var lastcolsum = thiscolsum
             thiscolsum = nextcolsum
             var col = 2
-            while col < inW - 1 {
+            while col < inW {
                 nextcolsum = Int(row0[col]) * 3 + Int(row1[col])
                 outRow[col * 2 - 2] = UInt8((thiscolsum * 3 + lastcolsum + 8) >> 4)
                 outRow[col * 2 - 1] = UInt8((thiscolsum * 3 + nextcolsum + 7) >> 4)
