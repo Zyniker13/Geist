@@ -1,0 +1,226 @@
+/// The JPEG frame decoder — M1: the marker parser, the tables, and the scan
+/// decoder tied together, producing the quantized coefficient blocks a frame's
+/// scans call for (T.81, B.2, B.3).
+///
+/// This is the entropy-decoding half of the decoder: it reads the file's
+/// markers, collects the quantization and Huffman tables, parses each scan's
+/// header, and decodes the scan's entropy-coded segment into quantized
+/// coefficient blocks. The dequantization, the IDCT, the upsampling, and the
+/// color conversion are M2; this file stops at the quantized coefficients.
+///
+/// The specification's text is under the ITU-T terms and is never copied here;
+/// the rules are written in this library's own words and cited by section.
+
+import Foundation
+
+/// The quantized coefficients of a whole frame: one block per component per
+/// MCU, in the frame's component order, each block 64 values in zigzag order.
+public struct FrameCoefficients: Sendable {
+    /// The frame header the coefficients belong to.
+    public let header: FrameHeader
+    /// The quantization tables the frame's components reference, by id.
+    public let quantizationTables: [UInt8: QuantizationTable]
+    /// The decoded blocks, in the order the scans produce them: for each
+    /// component, `blocksPerComponent` blocks of 64 values.
+    public let blocks: [[CoefficientBlock]]
+    /// The number of blocks per component (the frame's geometry divided by the
+    /// component's sampling, rounded up; T.81, B.2.2).
+    public let blocksPerComponent: [Int]
+
+    public init(header: FrameHeader, quantizationTables: [UInt8: QuantizationTable],
+                blocks: [[CoefficientBlock]], blocksPerComponent: [Int]) {
+        self.header = header
+        self.quantizationTables = quantizationTables
+        self.blocks = blocks
+        self.blocksPerComponent = blocksPerComponent
+    }
+}
+
+/// Decode a JPEG file's entropy-coded data into the frame's quantized
+/// coefficient blocks (T.81, B.2, B.3). Throws `JPEGError` for malformed input.
+public func decodeEntropyCodedData(_ bytes: [UInt8],
+                                   limits: JPEGLimits = .default) throws -> FrameCoefficients {
+    var parser = MarkerParser(bytes, limits: limits)
+    var header: FrameHeader? = nil
+    var quantizationTables: [UInt8: QuantizationTable] = [:]
+    var huffmanTables: [UInt8: HuffmanTable] = [:]  // key: (class << 4) | id
+    var scans: [(startOffset: Int, marker: JPEGMarker)] = []
+    var markerCount = 0
+
+    // Walk the markers, collecting the frame header, the tables, and the scan
+    // starts (§B.1, §B.2).
+    while let marker = try parser.nextMarker() {
+        markerCount += 1
+        guard markerCount <= limits.maxMarkers else {
+            throw JPEGError(rule: "marker count exceeds the limit", offset: marker.offset,
+                            section: "B.1")
+        }
+        switch marker.code {
+        case 0xC0...0xCF where marker.code != 0xC4 && marker.code != 0xC8 && marker.code != 0xCC:
+            // A Start Of Frame marker (§B.2.2): the frame header. The DHT
+            // (0xC4), JPG (0xC8), and DAC (0xCC) are not SOF and are handled
+            // elsewhere or rejected.
+            guard header == nil else {
+                throw JPEGError(rule: "the file has more than one frame", offset: marker.offset,
+                                section: "B.2.2")
+            }
+            header = try parseFrameHeader(marker, limits: limits)
+        case 0xC4:
+            // Define Huffman Table (§B.2.4.3).
+            for table in try parseHuffmanTables(marker) {
+                huffmanTables[(table.tableClass << 4) | table.id] = table
+            }
+        case 0xC8, 0xCC:
+            // JPG (arithmetic coding) and DAC (define arithmetic coding) are
+            // unsupported (§B.2.4.2, §B.2.4.2.2): a clear error.
+            throw JPEGError(rule: "arithmetic coding is unsupported", offset: marker.offset,
+                            section: "B.2.4.2")
+        case 0xDB:
+            // Define Quantization Table (§B.2.4.1).
+            for table in try parseQuantizationTables(marker) {
+                quantizationTables[table.id] = table
+            }
+        case 0xDA:
+            // Start Of Scan (§B.2.3): the scan's entropy-coded segment follows.
+            // The marker parser must not scan past this point into the
+            // entropy-coded data (its 0xFF bytes are stuffed, not markers), so
+            // the walk stops here and the scan decoder reads the segment.
+            scans.append((parser.position, marker))
+            break
+        case 0xD9:
+            // End Of Image (§B.1.1): stop; the rest is trailing data.
+            break
+        default:
+            break  // other markers (APPn, COM, DRI, ...) are ignored here
+        }
+        if marker.code == 0xDA || marker.code == 0xD9 { break }
+    }
+
+    guard let frameHeader = header else {
+        throw JPEGError(rule: "the file has no frame header", offset: nil, section: "B.2.2")
+    }
+    // The geometry limits (§B.2.2).
+    guard frameHeader.width * frameHeader.height * frameHeader.componentCount <= limits.maxPixels else {
+        throw JPEGError(rule: "the frame's pixel count exceeds the limit", offset: nil,
+                        section: "B.2.2")
+    }
+
+    // The blocks per component: the frame's geometry divided by the component's
+    // sampling, rounded up (§B.2.2). For a non-subsampled frame every component
+    // has the same block grid.
+    let mcuWidth = frameHeader.components.reduce(0) { $0 + Int($1.horizontalSampling) }
+    let mcuHeight = frameHeader.components.reduce(0) { $0 + Int($1.verticalSampling) }
+    var blocksPerComponent: [Int] = []
+    for component in frameHeader.components {
+        let w = (frameHeader.width + Int(component.horizontalSampling) - 1) / Int(component.horizontalSampling)
+        let h = (frameHeader.height + Int(component.verticalSampling) - 1) / Int(component.verticalSampling)
+        blocksPerComponent.append(w * h)
+    }
+    _ = mcuWidth
+    _ = mcuHeight
+
+    // Decode each scan's entropy-coded segment. For M1 (baseline sequential),
+    // each scan covers the whole frame in raster order: the blocks are the
+    // frame's blocks in the component order. The scan's segment runs from the
+    // byte after its header to the next marker.
+    var allBlocks: [[CoefficientBlock]] = []
+    allBlocks.reserveCapacity(frameHeader.componentCount)
+    for (index, scan) in scans.enumerated() {
+        // The scan header (§B.2.3.1.1): NSs (the number of components the scan
+        // covers), then per component Cs (the component id) and Td/Ta (the DC
+        // and AC table selectors, one nibble each), then Ss, Se, Ah/Al.
+        guard let scanData = scan.marker.data, scanData.count >= 1 + scanComponentCount(scan.marker.data) * 2 + 3 else {
+            throw JPEGError(rule: "the scan header is too short", offset: scan.marker.offset,
+                            section: "B.2.3.1.1")
+        }
+        let ns = Int(scanData[0])
+        // The first component's table selectors (§B.2.3.1.1): Td is the low
+        // nibble, Ta the high nibble of the byte after the component id.
+        let dcId = scanData[2] & 0x0F
+        let acId = scanData[2] >> 4
+        let dcTable = try huffmanTable(for: 0, id: dcId, tables: huffmanTables,
+                                       offset: scan.marker.offset)
+        let acTable = try huffmanTable(for: 1, id: acId, tables: huffmanTables,
+                                       offset: scan.marker.offset)
+        // The number of blocks this scan covers: for baseline sequential, the
+        // whole frame's blocks for the components the scan names.
+        let blockCount = blocksPerComponent.prefix(ns).reduce(0, +)
+        let scanDecoder = ScanDecoder(dcDecoder: try HuffmanDecoder(dcTable),
+                                      acDecoder: try HuffmanDecoder(acTable),
+                                      restartInterval: 0, blocksPerMCU: 1)
+        var decoder = scanDecoder
+        // The segment starts after the scan header (§B.2.3.1): the scan marker's
+        // data IS the scan header (NSs, the component selectors, Ss, Se, Ah/Al),
+        // and `parser.position` already points past it, so the segment starts
+        // right there.
+        let segment = entropySegment(bytes: bytes, from: scan.startOffset, limits: limits)
+        var reader = BitReader(segment)
+        let blocks = try decoder.decode(blockCount: blockCount, reader: &reader)
+        allBlocks.append(blocks)
+        _ = index
+    }
+
+    // For a single-scan baseline file, the blocks are the frame's blocks in
+    // component order; group them per component.
+    var grouped: [[CoefficientBlock]] = []
+    if allBlocks.count == 1 {
+        var offset = 0
+        for count in blocksPerComponent {
+            grouped.append(Array(allBlocks[0][offset..<(offset + count)]))
+            offset += count
+        }
+    } else {
+        grouped = allBlocks
+    }
+
+    return FrameCoefficients(header: frameHeader, quantizationTables: quantizationTables,
+                             blocks: grouped, blocksPerComponent: blocksPerComponent)
+}
+
+/// The number of components a scan names (the scan header's first byte after
+/// the marker count; §B.2.3.1.1). For baseline sequential it is the number of
+/// components the scan covers, usually all of them.
+func scanComponentCount(_ data: [UInt8]?) -> Int {
+    guard let data, data.count >= 1 else { return 1 }
+    return Int(data[0])
+}
+
+/// Look up a Huffman table by class and id, throwing when it is missing
+/// (§B.2.4.3).
+func huffmanTable(for tableClass: UInt8, id: UInt8,
+                  tables: [UInt8: HuffmanTable], offset: Int) throws -> HuffmanTable {
+    guard let table = tables[(tableClass << 4) | id] else {
+        throw JPEGError(rule: "Huffman table class \(tableClass) id \(id) is missing",
+                        offset: offset, section: "B.2.4.3")
+    }
+    return table
+}
+
+/// The entropy-coded segment of a scan: the bytes from `start` up to the next
+/// marker (a 0xFF not followed by 0x00; §B.2.3.1). The segment's bytes are
+/// returned with 0xFF00 byte-stuffing undone (§B.1.1.2, §B.2.3.1).
+func entropySegment(bytes: [UInt8], from start: Int, limits: JPEGLimits) -> [UInt8] {
+    var segment: [UInt8] = []
+    var i = start
+    while i + 1 < bytes.count {
+        if bytes[i] == 0xFF {
+            // A marker candidate: 0xFF followed by 0x00 is a stuffed byte
+            // (§B.1.1.2); any other non-zero byte after 0xFF is a marker.
+            if bytes[i + 1] == 0x00 {
+                segment.append(0xFF)
+                i += 2
+                continue
+            } else if bytes[i + 1] == 0xFF {
+                // Fill bytes (§B.1.1): skip.
+                i += 1
+                continue
+            } else {
+                // A marker: the segment ends here.
+                break
+            }
+        }
+        segment.append(bytes[i])
+        i += 1
+    }
+    return segment
+}
