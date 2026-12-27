@@ -93,6 +93,10 @@ struct ProgressiveScanDecoder {
         var lastDCVal = [Int](repeating: 0, count: components.count)
         var eobRun = 0
         var mcuIndex = 0
+        // The within-component block counter per component: the component's
+        // blocks are laid out in MCU order, so the block at MCU m within-MCU
+        // index b is at base[componentIndex] + m * (h*v) + b.
+        var compBlockCount = [Int](repeating: 0, count: components.count)
 
         for _ in 0..<totalMCUs {
             if restartInterval > 0 && mcuIndex > 0 && mcuIndex % restartInterval == 0 {
@@ -115,8 +119,12 @@ struct ProgressiveScanDecoder {
                     remaining -= comp.blocksPerMCU
                 }
                 let comp = components[compIdx]
-                // The coefficient block index in the flat array.
-                let blockIndex = blockIndexForComponent(comp.componentIndex, blockIdxInComp)
+                // The coefficient block index in the flat array: the component's
+                // base plus its within-component block counter (which advances
+                // by the component's blocks-per-MCU each MCU).
+                let blockIndex = blockIndexForComponent(
+                    comp.componentIndex, compBlockCount[compIdx])
+                compBlockCount[compIdx] += 1
                 switch kind {
                 case .dcFirst:
                     try decodeDCFirst(reader: &reader, compIdx: compIdx,
