@@ -80,21 +80,32 @@ private let rangeLimit8Storage: [UInt8] = {
 private let rangeLimitTable8 = rangeLimit8Storage
 
 /// The range-limit table for 12-bit samples (MAXJ12SAMPLE = 4095,
-/// CENTERJ12SAMPLE = 2048).
+/// CENTERJ12SAMPLE = 2048), built by the same algorithm as the 8-bit table
+/// (jdmaster.c's prepare_range_limit_table) with the 12-bit constants.
 private let rangeLimitTable12: [UInt16] = {
-    let maxJ12SAMPLE = 4095
-    let centerJ12SAMPLE = 2048
-    var postIDCT = [UInt16](repeating: 0, count: 4 * (maxJ12SAMPLE + 1) - centerJ12SAMPLE + centerJ12SAMPLE)
-    // The 12-bit table is larger; the IDCT masks to RANGE_MASK = MAXJ12*4+3.
-    // For the values the 12-bit IDCT produces, clamping to 0...4095 is the
-    // effective behaviour; build the clamping table directly.
-    postIDCT = [UInt16](repeating: 0, count: (4 * (maxJ12SAMPLE + 1)))
-    for i in centerJ12SAMPLE..<(2 * (maxJ12SAMPLE + 1)) {
-        postIDCT[i] = UInt16(maxJ12SAMPLE)
+    let maxJSAMPLE = 4095
+    let centerJSAMPLE = 2048
+    // The allocation: 5*(MAX+1) + CENTER entries, all zero to start.
+    var alloc = [UInt16](repeating: 0, count: 5 * (maxJSAMPLE + 1) + centerJSAMPLE)
+    let base = maxJSAMPLE + 1
+    // The simple table: table[i] = i for i in 0...MAX.
+    for i in 0...maxJSAMPLE { alloc[base + i] = UInt16(i) }
+    // range_limit = table + CENTER = alloc + base + CENTER.
+    let rangeLimitStart = base + centerJSAMPLE
+    // range_limit[i] = MAX for i in CENTER...2*(MAX+1)-1.
+    for i in centerJSAMPLE..<(2 * (maxJSAMPLE + 1)) {
+        alloc[rangeLimitStart + i] = UInt16(maxJSAMPLE)
     }
-    let start = 4 * (maxJ12SAMPLE + 1) - centerJ12SAMPLE
-    for i in 0..<centerJ12SAMPLE { postIDCT[start + i] = UInt16(i) }
-    return postIDCT
+    // memcpy(range_limit + 2*(MAX+1), 0, 2*(MAX+1) - CENTER): already zero.
+    // memcpy(range_limit + 4*(MAX+1) - CENTER, sample_range_limit, CENTER):
+    //   sample_range_limit = alloc + base (the simple table), so copy
+    //   alloc[base ... base+CENTER-1] to alloc[rangeLimitStart + 4*(MAX+1) - CENTER ...].
+    let copyStart = rangeLimitStart + 4 * (maxJSAMPLE + 1) - centerJSAMPLE
+    for i in 0..<centerJSAMPLE {
+        alloc[copyStart + i] = alloc[base + i]
+    }
+    // The IDCT indexes range_limit, which starts at alloc[rangeLimitStart].
+    return Array(alloc[rangeLimitStart..<alloc.count])
 }()
 
 /// The inverse zigzag order: `dezigzag[natural]` is the zigzag index of the
@@ -109,15 +120,13 @@ private let dezigzag: [Int] = {
     return inverse
 }()
 
-/// Dequantize and inverse-DCT one block of coefficients into an 8x8 sample
-/// block, matching the reference's `_jpeg_idct_islow` for 8-bit samples.
-/// `coefficients` are the block's 64 values in zigzag order; `quant` is the
-/// component's 64 quantization values in zigzag order. Returns the 64 samples
-/// in raster order (row-major, 8 bytes per row).
-public func idctIslow8(coefficients: [Int], quant: [Int]) -> [[UInt8]] {
+/// The IDCT core: the two-pass integer inverse DCT (jidctint.c) producing the
+/// 64 pre-range-limit sample values in raster order. `pass1Bits` is the
+/// reference's PASS1_BITS (2 for 8-bit, 1 for 12-bit); the rest of the math is
+/// identical. Returns the 64 values in raster order (row-major).
+private func idctCore(coefficients: [Int], quant: [Int], pass1Bits: Int) -> [Int] {
     precondition(coefficients.count == 64 && quant.count == 64)
     var workspace = [Int](repeating: 0, count: 64)
-    let pass1Bits = 2
 
     // Pass 1: process columns from input, store into work array. The IDCT
     // reads column c's coefficients at natural positions c, c+8, ..., c+56
@@ -189,11 +198,10 @@ public func idctIslow8(coefficients: [Int], quant: [Int]) -> [[UInt8]] {
         workspace[col + 8 * 4] = descale(tmp13 - tmp0, CONST_BITS - pass1Bits)
     }
 
-    // Pass 2: process rows from work array, store into output array. The
-    // workspace is column-major (workspace[col + 8*row]); a row r is
-    // workspace[0 + 8*r], workspace[1 + 8*r], ..., workspace[7 + 8*r].
-    var output = [[UInt8]](repeating: [UInt8](repeating: 0, count: 8), count: 8)
-    let rangeMask = 255 * 4 + 3
+    // Pass 2: process rows from work array, producing the pre-range-limit
+    // samples. The workspace is column-major (workspace[col + 8*row]); a row r
+    // is workspace[0 + 8*r], workspace[1 + 8*r], ..., workspace[7 + 8*r].
+    var output = [Int](repeating: 0, count: 64)
     for row in 0..<8 {
         // Gather the row's 8 workspace values.
         var wsptr = [Int](repeating: 0, count: 8)
@@ -201,8 +209,8 @@ public func idctIslow8(coefficients: [Int], quant: [Int]) -> [[UInt8]] {
         // The AC-all-zero short circuit.
         if wsptr[1] == 0 && wsptr[2] == 0 && wsptr[3] == 0 && wsptr[4] == 0 &&
             wsptr[5] == 0 && wsptr[6] == 0 && wsptr[7] == 0 {
-            let dcval = rangeLimitTable8[descale(wsptr[0], pass1Bits + 3) & rangeMask]
-            for k in 0..<8 { output[row][k] = dcval }
+            let dcval = descale(wsptr[0], pass1Bits + 3)
+            for k in 0..<8 { output[row * 8 + k] = dcval }
             continue
         }
         var z1: Int, z2: Int, z3: Int, z4: Int, z5: Int
@@ -242,14 +250,47 @@ public func idctIslow8(coefficients: [Int], quant: [Int]) -> [[UInt8]] {
         tmp3 += z1 + z4
 
         let shift = CONST_BITS + pass1Bits + 3
-        output[row][0] = rangeLimitTable8[descale(tmp10 + tmp3, shift) & rangeMask]
-        output[row][7] = rangeLimitTable8[descale(tmp10 - tmp3, shift) & rangeMask]
-        output[row][1] = rangeLimitTable8[descale(tmp11 + tmp2, shift) & rangeMask]
-        output[row][6] = rangeLimitTable8[descale(tmp11 - tmp2, shift) & rangeMask]
-        output[row][2] = rangeLimitTable8[descale(tmp12 + tmp1, shift) & rangeMask]
-        output[row][5] = rangeLimitTable8[descale(tmp12 - tmp1, shift) & rangeMask]
-        output[row][3] = rangeLimitTable8[descale(tmp13 + tmp0, shift) & rangeMask]
-        output[row][4] = rangeLimitTable8[descale(tmp13 - tmp0, shift) & rangeMask]
+        output[row * 8 + 0] = descale(tmp10 + tmp3, shift)
+        output[row * 8 + 7] = descale(tmp10 - tmp3, shift)
+        output[row * 8 + 1] = descale(tmp11 + tmp2, shift)
+        output[row * 8 + 6] = descale(tmp11 - tmp2, shift)
+        output[row * 8 + 2] = descale(tmp12 + tmp1, shift)
+        output[row * 8 + 5] = descale(tmp12 - tmp1, shift)
+        output[row * 8 + 3] = descale(tmp13 + tmp0, shift)
+        output[row * 8 + 4] = descale(tmp13 - tmp0, shift)
+    }
+    return output
+}
+
+/// Dequantize and inverse-DCT one block of coefficients into an 8x8 sample
+/// block, matching the reference's `_jpeg_idct_islow` for 8-bit samples.
+/// `coefficients` are the block's 64 values in zigzag order; `quant` is the
+/// component's 64 quantization values in zigzag order. Returns the 64 samples
+/// in raster order (row-major, 8 bytes per row).
+public func idctIslow8(coefficients: [Int], quant: [Int]) -> [[UInt8]] {
+    let raw = idctCore(coefficients: coefficients, quant: quant, pass1Bits: 2)
+    let rangeMask = 255 * 4 + 3
+    var output = [[UInt8]](repeating: [UInt8](repeating: 0, count: 8), count: 8)
+    for row in 0..<8 {
+        for col in 0..<8 {
+            output[row][col] = rangeLimitTable8[raw[row * 8 + col] & rangeMask]
+        }
+    }
+    return output
+}
+
+/// The 12-bit slow integer IDCT: the same two-pass integer inverse DCT as
+/// `idctIslow8` with the reference's 12-bit PASS1_BITS (1, to avoid overflow)
+/// and the 12-bit range-limit table (MAXJ12SAMPLE = 4095). Returns the 64
+/// samples in raster order as 12-bit values.
+public func idctIslow12(coefficients: [Int], quant: [Int]) -> [[UInt16]] {
+    let raw = idctCore(coefficients: coefficients, quant: quant, pass1Bits: 1)
+    let rangeMask = 4095 * 4 + 3
+    var output = [[UInt16]](repeating: [UInt16](repeating: 0, count: 8), count: 8)
+    for row in 0..<8 {
+        for col in 0..<8 {
+            output[row][col] = rangeLimitTable12[raw[row * 8 + col] & rangeMask]
+        }
     }
     return output
 }
