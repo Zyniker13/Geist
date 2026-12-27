@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M2 (Baseline and extended decoding) — in progress: the full sequential decode pipeline (entropy → IDCT → upsampling → color conversion) is byte-exact for all thirteen committed sequential fixtures. The remaining work is the right-edge chroma upsampling for odd-width images, the 12-bit path, the progressive decoder (M3), and the encoder.
-- **Last done:** M2 — fixed the component sampling semantics (the sample grid is ceil(width*H/maxH), the block at (mcuCol*h+bx)*8), the upsampling factor (the component's sampling factor over the maximum, not the size ratio), and the odd-dimension upsampling crashes (h2v2/h1v2 wrote past an odd toH). All thirteen sequential fixtures match djpeg -dct int byte for byte; a 32x17 4:2:0 image also matches.
+- **Current milestone:** M2 (Baseline and extended decoding) — in progress: the full sequential decode pipeline (entropy → IDCT → upsampling → color conversion) is byte-exact for all thirteen committed sequential fixtures, the odd-dimension images, and the reference test images testorig.jpg and testimgint.jpg (227x149). The remaining work is the 12-bit path, the progressive decoder (M3), and the encoder.
+- **Last done:** M2 — fixed the component sampling semantics, the upsampling factor, the odd-dimension upsampling crashes, and the right-edge chroma upsampling for odd-width images (the reference produces 2*inW columns and crops the last). All sequential fixtures, the odd-dimension images, and testorig.jpg/testimgint.jpg match djpeg -dct int byte for byte.
 - **Blocked on:** nothing.
-- **Next step:** M2 — fix the right-edge chroma upsampling for odd-width images (the last two columns of a 33-wide 4:2:0 image mismatch), then the 12-bit path, the progressive decoder (M3), the reference test images, and emptying expected-failures.txt.
+- **Next step:** M2 — the 12-bit path (precision-12-q90), then the progressive decoder (M3), wiring the pixel gate into the conformance harness, and emptying expected-failures.txt.
 
 ## M2 debugging notes (for the next session)
 
