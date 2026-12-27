@@ -1,15 +1,15 @@
 /// The JPEG scan decoder — M1: the entropy-coded segment of a scan decoded
-/// into quantized coefficients, with DC prediction and restart intervals
+/// into quantized coefficient blocks, with DC prediction and restart intervals
 /// (T.81, B.2.3).
 ///
-/// A scan's entropy-coded segment carries, for each block in raster order, a
-/// DC coefficient (the difference from the previous block's DC, predicted) and
-/// then AC coefficients until the end-of-block (EOB) symbol. The DC difference
-/// is Huffman-coded as a magnitude category (T.81, B.2.3.1) and extended; the
-/// AC coefficients are coded as (run, size) pairs, where run is the number of
-/// zero coefficients before the non-zero one and size is its magnitude
-/// category (T.81, B.2.3.1). A restart marker (RSTn) resets the DC prediction
-/// and the run accumulator (T.81, B.2.3.1, B.2.4.1).
+/// A scan's entropy-coded segment carries, for each minimum coded unit (MCU),
+/// the blocks of each component the scan covers, in the component order (T.81,
+/// B.2.3.1). For each block, a DC coefficient (the difference from the previous
+/// block's DC of the SAME component, predicted) and then AC coefficients until
+/// the end-of-block (EOB) symbol. Each component keeps its own DC predictor,
+/// reset to 0 at each restart marker (T.81, B.2.3.1). The AC coefficients are
+/// coded as (run, size) pairs, where run is the number of zero coefficients
+/// before the non-zero one and size is its magnitude category (T.81, B.2.3.1).
 ///
 /// The specification's text is under the ITU-T terms and is never copied here;
 /// the rules are written in this library's own words and cited by section.
@@ -33,107 +33,124 @@ public let zigzagOrder: [Int] = [
     53, 60, 61, 54, 47, 55, 62, 63,
 ]
 
+/// One component's contribution to an MCU: its sampling factors and its DC
+/// and AC Huffman decoders.
+public struct ScanComponent: Sendable {
+    /// The horizontal sampling factor (1...4; T.81, B.2.2).
+    public let horizontalSampling: Int
+    /// The vertical sampling factor (1...4; T.81, B.2.2).
+    public let verticalSampling: Int
+    /// The DC Huffman decoder for this component.
+    public var dcDecoder: HuffmanDecoder
+    /// The AC Huffman decoder for this component.
+    public var acDecoder: HuffmanDecoder
+
+    public init(horizontalSampling: Int, verticalSampling: Int,
+                dcDecoder: HuffmanDecoder, acDecoder: HuffmanDecoder) {
+        self.horizontalSampling = horizontalSampling
+        self.verticalSampling = verticalSampling
+        self.dcDecoder = dcDecoder
+        self.acDecoder = acDecoder
+    }
+
+    /// The number of blocks this component contributes per MCU (H*V; T.81,
+    /// B.2.3.1).
+    public var blocksPerMCU: Int { horizontalSampling * verticalSampling }
+}
+
 /// The scan decoder: decodes a scan's entropy-coded segment into quantized
-/// coefficient blocks, with DC prediction and restart intervals (T.81, B.2.3).
+/// coefficient blocks, MCU by MCU, with per-component DC prediction and restart
+/// intervals (T.81, B.2.3).
 public struct ScanDecoder {
-    /// The DC Huffman decoder.
-    var dcDecoder: HuffmanDecoder
-    /// The AC Huffman decoder.
-    var acDecoder: HuffmanDecoder
+    /// The components the scan covers, in the scan's component order.
+    let components: [ScanComponent]
     /// The restart interval in MCU rows (0 when the scan has no restart
     /// markers; T.81, B.2.3.1).
     let restartInterval: Int
-    /// The number of MCU rows per restart interval's blocks.
-    let blocksPerMCU: Int
+    /// The number of MCU rows in the scan.
+    let mcuRows: Int
+    /// The number of MCU columns in the scan.
+    let mcuColumns: Int
 
-    public init(dcDecoder: HuffmanDecoder, acDecoder: HuffmanDecoder,
-                restartInterval: Int, blocksPerMCU: Int) {
-        self.dcDecoder = dcDecoder
-        self.acDecoder = acDecoder
+    public init(components: [ScanComponent], restartInterval: Int,
+                mcuRows: Int, mcuColumns: Int) {
+        self.components = components
         self.restartInterval = restartInterval
-        self.blocksPerMCU = blocksPerMCU
+        self.mcuRows = mcuRows
+        self.mcuColumns = mcuColumns
     }
 
-    /// Decode the entropy-coded segment into `blockCount` quantized
-    /// coefficient blocks. Throws `JPEGError` when the segment ends mid-block,
-    /// a code is invalid, or a restart marker is missing where one is due.
-    public mutating func decode(blockCount: Int, reader: inout BitReader) throws -> [CoefficientBlock] {
-        var blocks: [CoefficientBlock] = []
-        blocks.reserveCapacity(blockCount)
-        // The DC prediction state: the previous block's DC value, reset to 0
-        // at each restart marker (T.81, B.2.3.1).
-        var dcPredictor = 0
-        // The run of zero AC coefficients since the last non-zero one (reset
-        // at each restart marker and at each block boundary; T.81, B.2.3.1).
-        var run = 0
-        var blocksSinceRestart = 0
-        var dc = dcDecoder
-        var ac = acDecoder
+    /// Decode the entropy-coded segment into the scan's blocks, grouped per
+    /// component (one array of blocks per component, in raster order). Throws
+    /// `JPEGError` when the segment ends mid-block or a code is invalid.
+    public mutating func decode(reader: inout BitReader) throws -> [[CoefficientBlock]] {
+        var mcus = components.map { _ -> [CoefficientBlock] in [] }
+        // Each component's DC predictor, reset to 0 at each restart marker
+        // (T.81, B.2.3.1).
+        var dcPredictors = [Int](repeating: 0, count: components.count)
+        var mutableComponents = components
+        var mcuIndex = 0
+        let totalMCUs = mcuRows * mcuColumns
 
-        for blockIndex in 0..<blockCount {
-            // A restart marker is due every restartInterval blocks (T.81,
-            // B.2.3.1). The caller (the scan parser) supplies the marker's
-            // position; here we just reset the predictors at the boundary.
-            if restartInterval > 0 && blocksSinceRestart >= restartInterval && blockIndex > 0 {
-                dcPredictor = 0
-                run = 0
-                blocksSinceRestart = 0
+        for _ in 0..<totalMCUs {
+            // A restart marker is due every restartInterval MCU rows (T.81,
+            // B.2.3.1).
+            if restartInterval > 0 && mcuIndex > 0 && mcuIndex % (restartInterval * mcuColumns) == 0 {
+                dcPredictors = [Int](repeating: 0, count: components.count)
             }
-            var block = CoefficientBlock(repeating: 0, count: 64)
-
-            // The DC coefficient: the difference from the prediction, coded as
-            // a magnitude category (T.81, B.2.3.1).
-            let dcCategory = try dc.decode(reader: &reader)
-            if dcCategory != 0 {
-                let bits = try reader.readBits(dcCategory)
-                let difference = extendValue(bits, bits: dcCategory)
-                dcPredictor += difference
-            }
-            block[zigzagOrder[0]] = dcPredictor
-
-            // The AC coefficients: (run, size) pairs until EOB (T.81, B.2.3.1).
-            // `acIndex` is the position in the block (zigzag order) of the next
-            // coefficient to place; `run` counts the zeros before it (reset at
-            // each block boundary).
-            var acIndex = 1
-            run = 0
-            while acIndex < 64 {
-                let rs = try ac.decode(reader: &reader)
-                let runBits = rs >> 4
-                let sizeBits = rs & 0x0F
-                if sizeBits == 0 {
-                    if runBits == 0 {
-                        // EOB: the rest of the block is zero (T.81, B.2.3.1).
-                        break
-                    } else {
-                        // ZRL: 16 zero coefficients (T.81, B.2.3.1). The run
-                        // advances by 16 and the next coefficient is placed 16
-                        // positions further.
-                        run += 16
-                        acIndex += 16
-                        continue
+            // Each MCU contributes each component's H*V blocks, in the
+            // component order (§B.2.3.1).
+            for (cIndex, _) in components.enumerated() {
+                let comp = mutableComponents[cIndex]
+                let h = comp.horizontalSampling
+                let v = comp.verticalSampling
+                // The component's H*V blocks within the MCU, in raster order
+                // within the H-by-V group (§B.2.3.1).
+                for by in 0..<v {
+                    for bx in 0..<h {
+                        var block = CoefficientBlock(repeating: 0, count: 64)
+                        // The DC coefficient: the difference from this
+                        // component's prediction (§B.2.3.1).
+                        var compDC = mutableComponents[cIndex].dcDecoder
+                        let dcCategory = try compDC.decode(reader: &reader)
+                        mutableComponents[cIndex].dcDecoder = compDC
+                        if dcCategory != 0 {
+                            let bits = try reader.readBits(dcCategory)
+                            let difference = extendValue(bits, bits: dcCategory)
+                            dcPredictors[cIndex] += difference
+                        }
+                        block[zigzagOrder[0]] = dcPredictors[cIndex]
+                        // The AC coefficients: (run, size) pairs until EOB.
+                        var position = 1
+                        var ac = comp.acDecoder
+                        while position < 64 {
+                            let rs = try ac.decode(reader: &reader)
+                            let runBits = rs >> 4
+                            let sizeBits = rs & 0x0F
+                            if sizeBits == 0 {
+                                if runBits == 0 { break }  // EOB
+                                position += 16  // ZRL
+                                continue
+                            }
+                            position += runBits
+                            guard position < 64 else {
+                                throw JPEGError(rule: "the AC coefficient's run overflows the block",
+                                                offset: reader.offset, section: "B.2.3.1")
+                            }
+                            let bits = try reader.readBits(sizeBits)
+                            let value = extendValue(bits, bits: sizeBits)
+                            block[zigzagOrder[position]] = value
+                            position += 1
+                        }
+                        mutableComponents[cIndex].acDecoder = ac
+                        mcus[cIndex].append(block)
+                        _ = by
+                        _ = bx
                     }
                 }
-                // A non-zero coefficient: `runBits` zeros precede it, then the
-                // coefficient itself.
-                let zerosBefore = run + runBits
-                guard acIndex + zerosBefore < 64 else {
-                    throw JPEGError(rule: "the AC coefficient's run overflows the block",
-                                    offset: reader.offset, section: "B.2.3.1")
-                }
-                let position = acIndex + zerosBefore
-                let bits = try reader.readBits(sizeBits)
-                let value = extendValue(bits, bits: sizeBits)
-                block[zigzagOrder[position]] = value
-                acIndex = position + 1
-                run = 0
             }
-            // Any remaining AC coefficients in the block are zero.
-            blocks.append(block)
-            blocksSinceRestart += 1
+            mcuIndex += 1
         }
-        dcDecoder = dc
-        acDecoder = ac
-        return blocks
+        return mcus
     }
 }

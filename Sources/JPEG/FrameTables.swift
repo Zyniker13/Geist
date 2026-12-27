@@ -186,7 +186,10 @@ public func parseQuantizationTables(_ marker: JPEGMarker) throws -> [Quantizatio
         let precision = pqId >> 4
         let id = pqId & 0x0F
         i += 1
-        let valueCount = precision == 1 ? 128 : 64
+        // A quantization table always holds 64 values; precision 1 makes each
+        // value 16 bits (two bytes), precision 0 makes it 8 bits (one byte)
+        // (T.81, B.2.4.1).
+        let valueCount = 64
         let bytesPerValue = precision == 1 ? 2 : 1
         guard i + valueCount * bytesPerValue <= data.count else {
             throw JPEGError(rule: "the DQT segment ends before the table's values",

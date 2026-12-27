@@ -122,58 +122,58 @@ public func decodeEntropyCodedData(_ bytes: [UInt8],
     }
 
     // Decode each scan's entropy-coded segment. For M1 (baseline sequential),
-    // each scan covers the whole frame in raster order: the blocks are the
-    // frame's blocks in the component order. The scan's segment runs from the
-    // byte after its header to the next marker.
+    // each scan covers the whole frame; the scan's segment runs from the byte
+    // after its header to the next marker. The scan decoder decodes MCU by MCU
+    // with per-component DC prediction (§B.2.3.1).
     var allBlocks: [[CoefficientBlock]] = []
     allBlocks.reserveCapacity(frameHeader.componentCount)
-    for (index, scan) in scans.enumerated() {
+
+    for scan in scans {
         // The scan header (§B.2.3.1.1): NSs (the number of components the scan
         // covers), then per component Cs (the component id) and Td/Ta (the DC
         // and AC table selectors, one nibble each), then Ss, Se, Ah/Al.
-        guard let scanData = scan.marker.data, scanData.count >= 1 + scanComponentCount(scan.marker.data) * 2 + 3 else {
+        guard let scanData = scan.marker.data,
+              scanData.count >= 1 + scanComponentCount(scan.marker.data) * 2 + 3 else {
             throw JPEGError(rule: "the scan header is too short", offset: scan.marker.offset,
                             section: "B.2.3.1.1")
         }
         let ns = Int(scanData[0])
-        // The first component's table selectors (§B.2.3.1.1): Td is the low
-        // nibble, Ta the high nibble of the byte after the component id.
-        let dcId = scanData[2] & 0x0F
-        let acId = scanData[2] >> 4
-        let dcTable = try huffmanTable(for: 0, id: dcId, tables: huffmanTables,
-                                       offset: scan.marker.offset)
-        let acTable = try huffmanTable(for: 1, id: acId, tables: huffmanTables,
-                                       offset: scan.marker.offset)
-        // The number of blocks this scan covers: for baseline sequential, the
-        // whole frame's blocks for the components the scan names.
-        let blockCount = blocksPerComponent.prefix(ns).reduce(0, +)
-        let scanDecoder = ScanDecoder(dcDecoder: try HuffmanDecoder(dcTable),
-                                      acDecoder: try HuffmanDecoder(acTable),
-                                      restartInterval: 0, blocksPerMCU: 1)
-        var decoder = scanDecoder
+        // Build the scan's components: each names a frame component (by id) and
+        // its DC and AC table selectors (§B.2.3.1.1).
+        var scanComponents: [ScanComponent] = []
+        for i in 0..<ns {
+            let base = 1 + i * 2
+            let componentId = scanData[base]
+            let selectors = scanData[base + 1]
+            let dcId = selectors & 0x0F
+            let acId = selectors >> 4
+            guard let frameComponent = frameHeader.components.first(where: { $0.id == componentId }) else {
+                throw JPEGError(rule: "the scan names component \(componentId), which the frame does not have",
+                                offset: scan.marker.offset, section: "B.2.3.1.1")
+            }
+            let dcTable = try huffmanTable(for: 0, id: dcId, tables: huffmanTables,
+                                           offset: scan.marker.offset)
+            let acTable = try huffmanTable(for: 1, id: acId, tables: huffmanTables,
+                                           offset: scan.marker.offset)
+            scanComponents.append(ScanComponent(
+                horizontalSampling: Int(frameComponent.horizontalSampling),
+                verticalSampling: Int(frameComponent.verticalSampling),
+                dcDecoder: try HuffmanDecoder(dcTable),
+                acDecoder: try HuffmanDecoder(acTable)))
+        }
+        var decoder = ScanDecoder(components: scanComponents, restartInterval: 0,
+                                  mcuRows: mcusH, mcuColumns: mcusW)
         // The segment starts after the scan header (§B.2.3.1): the scan marker's
-        // data IS the scan header (NSs, the component selectors, Ss, Se, Ah/Al),
-        // and `parser.position` already points past it, so the segment starts
-        // right there.
+        // data IS the scan header, and `parser.position` already points past it.
         let segment = entropySegment(bytes: bytes, from: scan.startOffset, limits: limits)
         var reader = BitReader(segment)
-        let blocks = try decoder.decode(blockCount: blockCount, reader: &reader)
-        allBlocks.append(blocks)
-        _ = index
+        let blocks = try decoder.decode(reader: &reader)
+        allBlocks.append(contentsOf: blocks)
     }
 
-    // For a single-scan baseline file, the blocks are the frame's blocks in
-    // component order; group them per component.
-    var grouped: [[CoefficientBlock]] = []
-    if allBlocks.count == 1 {
-        var offset = 0
-        for count in blocksPerComponent {
-            grouped.append(Array(allBlocks[0][offset..<(offset + count)]))
-            offset += count
-        }
-    } else {
-        grouped = allBlocks
-    }
+    // The blocks are already grouped per component (the scan decoder returns
+    // one array per component); for a single scan they are the frame's blocks.
+    let grouped = allBlocks
 
     return FrameCoefficients(header: frameHeader, quantizationTables: quantizationTables,
                              blocks: grouped, blocksPerComponent: blocksPerComponent)
