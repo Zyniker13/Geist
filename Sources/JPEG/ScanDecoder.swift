@@ -121,8 +121,11 @@ public struct ScanDecoder {
                             let difference = extendValue(bits, bits: dcCategory)
                             dcPredictors[cIndex] += difference
                         }
-                        block[zigzagOrder[0]] = dcPredictors[cIndex]
+                        block[0] = dcPredictors[cIndex]
                         // The AC coefficients: (run, size) pairs until EOB.
+                        // `position` is the zigzag index of the next slot; the
+                        // block is stored in zigzag order, so the coefficient
+                        // goes at block[position].
                         var position = 1
                         var ac = comp.acDecoder
                         while position < 64 {
@@ -141,7 +144,7 @@ public struct ScanDecoder {
                             }
                             let bits = try reader.readBits(sizeBits)
                             let value = extendValue(bits, bits: sizeBits)
-                            block[zigzagOrder[position]] = value
+                            block[position] = value
                             position += 1
                         }
                         mutableComponents[cIndex].acDecoder = ac
