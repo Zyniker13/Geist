@@ -105,9 +105,14 @@ public func decodeJPEGPixels(_ bytes: [UInt8],
             if componentWidths[c] == fullW && componentHeights[c] == fullH {
                 upsampled.append(grid)
             } else {
+                // The upsampling factor is the component's sampling factor over
+                // the frame's maximum, not the size ratio.
+                let h = Int(header.components[c].horizontalSampling)
+                let v = Int(header.components[c].verticalSampling)
                 upsampled.append(upsampleFancy(grid, fromW: componentWidths[c],
                                                fromH: componentHeights[c],
-                                               toW: fullW, toH: fullH))
+                                               toW: fullW, toH: fullH,
+                                               hFactor: maxH / h, vFactor: maxV / v))
             }
         }
         pixels = colorConvert(upsampled, width: fullW, height: fullH,

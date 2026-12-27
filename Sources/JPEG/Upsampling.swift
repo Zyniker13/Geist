@@ -22,11 +22,12 @@ import Foundation
 
 /// Upsample one component's samples from (fromW, fromH) to (toW, toH) with the
 /// reference's triangle filter, matching jdsample.c's h2v1_fancy_upsample,
-/// h1v2_fancy_upsample, and h2v2_fancy_upsample.
+/// h1v2_fancy_upsample, and h2v2_fancy_upsample. The horizontal and vertical
+/// upsampling factors come from the component's sampling factors over the
+/// frame's maximum (not from the size ratio, which is not an integer when the
+/// image dimensions are not multiples of the MCU).
 public func upsampleFancy(_ grid: [[UInt8]], fromW: Int, fromH: Int,
-                          toW: Int, toH: Int) -> [[UInt8]] {
-    let hFactor = toW / fromW
-    let vFactor = toH / fromH
+                          toW: Int, toH: Int, hFactor: Int, vFactor: Int) -> [[UInt8]] {
     switch (hFactor, vFactor) {
     case (2, 1):
         return h2v1Fancy(grid, toW: toW)
@@ -35,7 +36,7 @@ public func upsampleFancy(_ grid: [[UInt8]], fromW: Int, fromH: Int,
     case (2, 2):
         return h2v2Fancy(grid, toW: toW, toH: toH)
     default:
-        return boxUpsample(grid, toW: toW, toH: toH, hFactor: hFactor, vFactor: vFactor)
+        return grid
     }
 }
 
@@ -84,6 +85,7 @@ private func h1v2Fancy(_ grid: [[UInt8]], toH: Int) -> [[UInt8]] {
     var outrow = 0
     while outrow < toH {
         for v in 0..<2 {
+            guard outrow < toH else { break }
             let row0 = grid[min(inrow, grid.count - 1)]
             let row1: [UInt8]
             let bias: Int
@@ -118,6 +120,7 @@ private func h2v2Fancy(_ grid: [[UInt8]], toW: Int, toH: Int) -> [[UInt8]] {
     var outrow = 0
     while outrow < toH {
         for v in 0..<2 {
+            guard outrow < toH else { break }
             let row0 = grid[min(inrow, grid.count - 1)]
             let row1 = v == 0 ? grid[max(inrow - 1, 0)] : grid[min(inrow + 1, grid.count - 1)]
             var outRow = [UInt8](repeating: 0, count: toW)
