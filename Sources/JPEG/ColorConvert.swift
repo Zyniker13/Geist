@@ -127,3 +127,86 @@ public func colorConvert(_ components: [[[UInt8]]], width: Int, height: Int,
         return components[0]
     }
 }
+
+// MARK: - 12-bit path
+
+/// The 12-bit YCbCr→RGB tables (jdcolor.c, build_ycc_rgb_table with
+/// CENTERJSAMPLE = 2048 and a 0...4095 index), built with the same FIX
+/// constants as the 8-bit tables. `crRTab` and `cbBTab` are rounded to
+/// integers; `crGTab` and `cbGTab` are left scaled up, and `cbGTab` carries the
+/// ONE_HALF.
+private let crRTab12: [Int] = {
+    var t = [Int](repeating: 0, count: 4096)
+    for i in 0..<4096 {
+        let x = i - 2048
+        t[i] = (fix(1.40200) * x + ONE_HALF) >> SCALE_BITS
+    }
+    return t
+}()
+private let cbBTab12: [Int] = {
+    var t = [Int](repeating: 0, count: 4096)
+    for i in 0..<4096 {
+        let x = i - 2048
+        t[i] = (fix(1.77200) * x + ONE_HALF) >> SCALE_BITS
+    }
+    return t
+}()
+private let crGTab12: [Int] = {
+    var t = [Int](repeating: 0, count: 4096)
+    for i in 0..<4096 {
+        let x = i - 2048
+        t[i] = (-fix(0.71414)) * x
+    }
+    return t
+}()
+private let cbGTab12: [Int] = {
+    var t = [Int](repeating: 0, count: 4096)
+    for i in 0..<4096 {
+        let x = i - 2048
+        t[i] = (-fix(0.34414)) * x + ONE_HALF
+    }
+    return t
+}()
+
+/// Clamp a 12-bit color-conversion index to a sample (0...4095).
+@inline(__always) private func colorClamp12(_ index: Int) -> UInt16 {
+    if index <= 0 { return 0 }
+    if index >= 4095 { return 4095 }
+    return UInt16(index)
+}
+
+/// Convert the upsampled YCbCr components to RGB for 12-bit samples, matching
+/// the reference's ycc_rgb_convert. `components` is [Y, Cb, Cr], each a
+/// (height, width) grid of 12-bit samples; the result is (height, width*3).
+public func yccToRGB12(_ components: [[[UInt16]]], width: Int, height: Int) -> [[UInt16]] {
+    var out = [[UInt16]](repeating: [UInt16](repeating: 0, count: width * 3), count: height)
+    let y = components[0], cb = components[1], cr = components[2]
+    for row in 0..<height {
+        for col in 0..<width {
+            let yy = Int(y[row][col])
+            let cbv = Int(cb[row][col])
+            let crv = Int(cr[row][col])
+            let r = colorClamp12(yy + crRTab12[crv])
+            let g = colorClamp12(yy + ((cbGTab12[cbv] + crGTab12[crv]) >> SCALE_BITS))
+            let b = colorClamp12(yy + cbBTab12[cbv])
+            out[row][col * 3 + 0] = r
+            out[row][col * 3 + 1] = g
+            out[row][col * 3 + 2] = b
+        }
+    }
+    return out
+}
+
+/// Convert the upsampled components to the output pixels for 12-bit samples:
+/// grayscale passes through, YCbCr converts to RGB.
+public func colorConvert12(_ components: [[[UInt16]]], width: Int, height: Int,
+                           colorType: Int) -> [[UInt16]] {
+    switch colorType {
+    case 0:
+        return components[0]
+    case 1:
+        return yccToRGB12(components, width: width, height: height)
+    default:
+        return components[0]
+    }
+}

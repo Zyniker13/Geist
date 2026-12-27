@@ -124,6 +124,93 @@ public func decodeJPEGPixels(_ bytes: [UInt8],
                         metadata: JPEGMetadata())
 }
 
+/// Decode a 12-bit JPEG file's entropy-coded data all the way to its pixels,
+/// matching `djpeg -dct int` byte for byte for 12-bit sequential images. The
+/// samples are 12-bit (0...4095), held in 16-bit values.
+public func decodeJPEGPixels12(_ bytes: [UInt8],
+                               limits: JPEGLimits = .default) throws -> DecodedImage12 {
+    let frame = try decodeEntropyCodedData(bytes, limits: limits)
+    let header = frame.header
+
+    let maxH = header.components.map { Int($0.horizontalSampling) }.max() ?? 1
+    let maxV = header.components.map { Int($0.verticalSampling) }.max() ?? 1
+    let mcusW = (header.width + 8 * maxH - 1) / (8 * maxH)
+    let mcusH = (header.height + 8 * maxV - 1) / (8 * maxV)
+
+    var componentSamples: [[[UInt16]]] = []
+    var componentWidths: [Int] = []
+    var componentHeights: [Int] = []
+
+    for (cIndex, component) in header.components.enumerated() {
+        let h = Int(component.horizontalSampling)
+        let v = Int(component.verticalSampling)
+        let samplesW = (header.width * h + maxH - 1) / maxH
+        let samplesH = (header.height * v + maxV - 1) / maxV
+        componentWidths.append(samplesW)
+        componentHeights.append(samplesH)
+        var grid = [[UInt16]](repeating: [UInt16](repeating: 0, count: samplesW), count: samplesH)
+        let blocks = cIndex < frame.blocks.count ? frame.blocks[cIndex] : []
+        var blockIndex = 0
+        for mcuRow in 0..<mcusH {
+            for mcuCol in 0..<mcusW {
+                for by in 0..<v {
+                    for bx in 0..<h {
+                        guard blockIndex < blocks.count else { continue }
+                        let block = blocks[blockIndex]
+                        blockIndex += 1
+                        let qtId = Int(header.components[cIndex].quantizationTableId)
+                        let quant = frame.quantizationTables[UInt8(qtId)]?.values
+                            ?? [Int](repeating: 1, count: 64)
+                        let samples = idctIslow12(coefficients: block, quant: quant)
+                        let blockX = (mcuCol * h + bx) * 8
+                        let blockY = (mcuRow * v + by) * 8
+                        for row in 0..<8 {
+                            let y = blockY + row
+                            if y >= samplesH { continue }
+                            for col in 0..<8 {
+                                let x = blockX + col
+                                if x >= samplesW { continue }
+                                grid[y][x] = samples[row][col]
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        componentSamples.append(grid)
+    }
+
+    let components = header.components.count
+    var pixels: [[UInt16]]
+
+    if components == 1 {
+        pixels = componentSamples[0]
+    } else {
+        let fullW = header.width
+        let fullH = header.height
+        var upsampled: [[[UInt16]]] = []
+        for c in 0..<components {
+            let grid = componentSamples[c]
+            if componentWidths[c] == fullW && componentHeights[c] == fullH {
+                upsampled.append(grid)
+            } else {
+                let h = Int(header.components[c].horizontalSampling)
+                let v = Int(header.components[c].verticalSampling)
+                upsampled.append(upsampleFancy(grid, fromW: componentWidths[c],
+                                               fromH: componentHeights[c],
+                                               toW: fullW, toH: fullH,
+                                               hFactor: maxH / h, vFactor: maxV / v))
+            }
+        }
+        pixels = colorConvert12(upsampled, width: fullW, height: fullH,
+                                colorType: header.colorTypeMarker)
+    }
+
+    return DecodedImage12(width: header.width, height: header.height,
+                          components: components, pixels: pixels,
+                          metadata: JPEGMetadata())
+}
+
 extension FrameHeader {
     /// The JPEG color space the frame's markers declare, for the color
     /// conversion: 0 grayscale, 1 YCbCr (the Adobe or the JPEG default), 2 CMYK.

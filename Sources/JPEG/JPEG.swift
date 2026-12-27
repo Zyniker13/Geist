@@ -33,6 +33,32 @@ self.components = components
     }
 }
 
+/// A decoded 12-bit JPEG image: the same geometry as `DecodedImage` but with
+/// 12-bit samples (0...4095), for frames whose SOF declares a 12-bit precision.
+/// The pixels are `height` rows of `width * components` 16-bit values holding
+/// the 12-bit samples.
+public struct DecodedImage12: Sendable {
+    /// The image's width in samples.
+    public let width: Int
+    /// The image's height in samples.
+    public let height: Int
+    /// The number of components (1 grayscale, 3 RGB, 4 CMYK).
+    public let components: Int
+    /// The pixel data: `height` rows of `width * components` 12-bit samples.
+    public let pixels: [[UInt16]]
+    /// The image's metadata, read from the file and returned unapplied.
+    public let metadata: JPEGMetadata
+
+    public init(width: Int, height: Int, components: Int, pixels: [[UInt16]],
+                metadata: JPEGMetadata) {
+        self.width = width
+        self.height = height
+        self.components = components
+        self.pixels = pixels
+        self.metadata = metadata
+    }
+}
+
 /// The metadata a JPEG file carries, read and returned without applying it.
 public struct JPEGMetadata: Sendable {
     /// The horizontal pixel density, or nil when the file carries none.
