@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M2 (Baseline and extended decoding) — the sequential decode pipeline is byte-exact for every fixture (the five baseline qualities, grayscale, jpegtran-copy, optimized-huffman, restart-1, restart-4, the 4:2:0/4:2:2/4:4:4 subsamplings, and the 12-bit fixture) and the reference test images. The conformance harness now enforces the pixel-exact gate against the manifest. M3 (progressive decoding) is next.
-- **Last done:** M2 — the full sequential and 12-bit decode pipeline matches `djpeg -dct int` byte for byte; the conformance harness decodes each fixture, formats its pixels into the reference's PPM/PGM, and compares the SHA-256 to the manifest, failing on any unlisted failure and any listed-but-passing case. expected-failures.txt shrinks from 28 to 2 (the progressive fixtures, M3).
+- **Current milestone:** M3 (Progressive decoding and recovery) — in progress: the progressive scan decoder structure is in place (the four MCU decoders DC_first/AC_first/DC_refine/AC_refine classified by Ah, multi-scan collection, the shared natural-order coefficient array refined across scans, and the natural→zigzag conversion). The progressive fixtures do not yet match djpeg -dct int: the entropy decoding desyncs mid-file (a Huffman code mismatch in the AC-first scan with Ss=6, Se=63, Al=2). The fourteen sequential fixtures still match byte for byte.
+- **Last done:** M3 — the progressive decoder structure (ProgressiveScanDecoder.swift, the FrameDecoder's multi-scan collection and decodeProgressiveFrame). The M2 pixel-exact gate is live (14 fixtures pass the manifest SHA-256; the 2 progressive fixtures are the only expected failures).
 - **Blocked on:** nothing.
-- **Next step:** M3 — progressive decoding (the progressive-default and progressive-custom fixtures), then the encoder.
+- **Next step:** M3 — debug the progressive entropy desync (the AC-first scan with Ss=6, Se=63, Al=2 fails at byte 90 of its 92-byte segment; the earlier AC-first scans decode without throwing but the bit reader drifts), then the progressive fixtures byte-exact, the bad-files.json recovery cases, and emptying expected-failures.txt.
 
 ## M2 debugging notes (for the next session)
 
