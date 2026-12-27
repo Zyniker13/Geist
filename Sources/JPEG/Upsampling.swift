@@ -115,6 +115,10 @@ private func h1v2Fancy(_ grid: [[UInt8]], toH: Int) -> [[UInt8]] {
 /// two vertically-interpolated column sums.
 private func h2v2Fancy(_ grid: [[UInt8]], toW: Int, toH: Int) -> [[UInt8]] {
     let inW = grid[0].count
+    // The reference produces 2*inW output columns per row and the image crops
+    // the last when 2*inW exceeds the output width (an odd input width), so
+    // build the full row and crop to toW.
+    let fullW = 2 * inW
     var out = [[UInt8]](repeating: [UInt8](repeating: 0, count: toW), count: toH)
     var inrow = 0
     var outrow = 0
@@ -123,7 +127,7 @@ private func h2v2Fancy(_ grid: [[UInt8]], toW: Int, toH: Int) -> [[UInt8]] {
             guard outrow < toH else { break }
             let row0 = grid[min(inrow, grid.count - 1)]
             let row1 = v == 0 ? grid[max(inrow - 1, 0)] : grid[min(inrow + 1, grid.count - 1)]
-            var outRow = [UInt8](repeating: 0, count: toW)
+            var outRow = [UInt8](repeating: 0, count: fullW)
             // The reference walks the input columns, maintaining thiscolsum,
             // lastcolsum, nextcolsum (each a vertical interpolation of two
             // input columns), and writes two output samples per step.
@@ -142,9 +146,10 @@ private func h2v2Fancy(_ grid: [[UInt8]], toW: Int, toH: Int) -> [[UInt8]] {
                 thiscolsum = nextcolsum
                 col += 1
             }
-            outRow[toW - 2] = UInt8((thiscolsum * 3 + lastcolsum + 8) >> 4)
-            outRow[toW - 1] = UInt8((thiscolsum * 4 + 7) >> 4)
-            out[outrow] = outRow
+            outRow[fullW - 2] = UInt8((thiscolsum * 3 + lastcolsum + 8) >> 4)
+            outRow[fullW - 1] = UInt8((thiscolsum * 4 + 7) >> 4)
+            // Crop to the output width.
+            for x in 0..<toW { out[outrow][x] = outRow[x] }
             outrow += 1
         }
         inrow += 1
