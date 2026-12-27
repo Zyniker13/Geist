@@ -45,7 +45,7 @@ public func decodeEntropyCodedData(_ bytes: [UInt8],
     var restartInterval = 0
     var quantizationTables: [UInt8: QuantizationTable] = [:]
     var huffmanTables: [UInt8: HuffmanTable] = [:]  // key: (class << 4) | id
-    var scans: [(startOffset: Int, marker: JPEGMarker)] = []
+    var scans: [(startOffset: Int, marker: JPEGMarker, tables: [UInt8: HuffmanTable])] = []
     var markerCount = 0
 
     // Walk the markers, collecting the frame header, the tables, and the scan
@@ -92,7 +92,11 @@ public func decodeEntropyCodedData(_ bytes: [UInt8],
             // The marker parser must not scan past this point into the
             // entropy-coded data (its 0xFF bytes are stuffed, not markers), so
             // the walk stops here and the scan decoder reads the segment.
-            scans.append((parser.position, marker))
+            // Snapshot the Huffman tables as they are at this scan: a file may
+            // redefine a table mid-stream (a DHT between scans), and each scan
+            // is decoded with the tables that were in effect when its segment
+            // was written, not the latest ones.
+            scans.append((parser.position, marker, huffmanTables))
             if !(header?.isProgressive ?? false) {
                 // A sequential file has one scan; stop (the entropy decoder
                 // reads the segment from here).
@@ -216,7 +220,7 @@ public func decodeEntropyCodedData(_ bytes: [UInt8],
 /// convert the coefficients to zigzag order for the IDCT. The scans are the
 /// frame's SOS segments in order (§B.2.3).
 func decodeProgressiveFrame(bytes: [UInt8], frameHeader: FrameHeader,
-                            scans: [(Int, JPEGMarker)],
+                            scans: [(startOffset: Int, marker: JPEGMarker, tables: [UInt8: HuffmanTable])],
                             quantizationTables: [UInt8: QuantizationTable],
                             restartInterval: Int, mcusW: Int, mcusH: Int,
                             blocksPerComponent: [Int],
@@ -232,9 +236,9 @@ func decodeProgressiveFrame(bytes: [UInt8], frameHeader: FrameHeader,
     }
 
     for scan in scans {
-        guard let scanData = scan.1.data,
-              scanData.count >= 1 + scanComponentCount(scan.1.data) * 2 + 3 else {
-            throw JPEGError(rule: "the scan header is too short", offset: scan.1.offset,
+        guard let scanData = scan.marker.data,
+              scanData.count >= 1 + scanComponentCount(scan.marker.data) * 2 + 3 else {
+            throw JPEGError(rule: "the scan header is too short", offset: scan.marker.offset,
                             section: "B.2.3.1.1")
         }
         let ns = Int(scanData[0])
@@ -247,7 +251,9 @@ func decodeProgressiveFrame(bytes: [UInt8], frameHeader: FrameHeader,
         let al = ahAl & 0x0F
         let kind = ProgressiveScanKind.classify(ss: ss, se: se, ah: ah, al: al)
 
-        // The scan's components (§B.2.3.1.1).
+        // The scan's components (§B.2.3.1.1). The Huffman tables are the ones
+        // snapshotted at this scan's position, so a mid-stream DHT redefinition
+        // applies only to the scans after it.
         var scanComponents: [ProgressiveScanComponent] = []
         var mcuBlockIndex = 0
         for i in 0..<ns {
@@ -259,18 +265,33 @@ func decodeProgressiveFrame(bytes: [UInt8], frameHeader: FrameHeader,
             guard let frameComponent = frameHeader.components.first(where: { $0.id == componentId }),
                   let componentIndex = frameHeader.components.firstIndex(where: { $0.id == componentId }) else {
                 throw JPEGError(rule: "the scan names component \(componentId), which the frame does not have",
-                                offset: scan.1.offset, section: "B.2.3.1.1")
+                                offset: scan.marker.offset, section: "B.2.3.1.1")
             }
-            let dcTable = try huffmanTable(for: 0, id: dcId, tables: huffmanTables,
-                                           offset: scan.1.offset)
-            let acTable = try huffmanTable(for: 1, id: acId, tables: huffmanTables,
-                                           offset: scan.1.offset)
+            // A DC scan (Ss == 0) uses only the DC table; an AC scan uses only
+            // the AC table (jdphuff.c's start_pass). Looking up the unused
+            // table would fail when the file has not defined it yet, so build
+            // only the decoder the scan needs and give the unused one a minimal
+            // table that is never decoded from.
+            let isDCBand = (ss == 0)
+            let unused = try HuffmanDecoder(HuffmanTable(tableClass: 0, id: 0,
+                                                          bitsPerLength: [1], symbols: [0]))
+            let dcDecoder: HuffmanDecoder
+            let acDecoder: HuffmanDecoder
+            if isDCBand {
+                dcDecoder = try HuffmanDecoder(huffmanTable(for: 0, id: dcId, tables: scan.tables,
+                                                             offset: scan.marker.offset))
+                acDecoder = unused
+            } else {
+                dcDecoder = unused
+                acDecoder = try HuffmanDecoder(huffmanTable(for: 1, id: acId, tables: scan.tables,
+                                                             offset: scan.marker.offset))
+            }
             let h = Int(frameComponent.horizontalSampling)
             let v = Int(frameComponent.verticalSampling)
             scanComponents.append(ProgressiveScanComponent(
                 horizontalSampling: h, verticalSampling: v,
-                dcDecoder: try HuffmanDecoder(dcTable),
-                acDecoder: try HuffmanDecoder(acTable),
+                dcDecoder: dcDecoder,
+                acDecoder: acDecoder,
                 componentIndex: componentIndex, mcuIndex: mcuBlockIndex))
             mcuBlockIndex += h * v
         }
@@ -281,8 +302,8 @@ func decodeProgressiveFrame(bytes: [UInt8], frameHeader: FrameHeader,
             blocksInMCU: scanComponents.reduce(0) { $0 + $1.blocksPerMCU },
             coefficients: coefficients, blocksPerComponent: blocksPerComponent)
         let segment = restartInterval > 0
-            ? entropySegmentWithRestarts(bytes: bytes, from: scan.0, limits: limits)
-            : entropySegment(bytes: bytes, from: scan.0, limits: limits)
+            ? entropySegmentWithRestarts(bytes: bytes, from: scan.startOffset, limits: limits)
+            : entropySegment(bytes: bytes, from: scan.startOffset, limits: limits)
         var reader = BitReader(segment)
         coefficients = try decoder.decode(reader: &reader)
     }
