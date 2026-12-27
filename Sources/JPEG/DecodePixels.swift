@@ -23,9 +23,17 @@ public func decodeJPEGPixels(_ bytes: [UInt8],
     let frame = try decodeEntropyCodedData(bytes, limits: limits)
     let header = frame.header
 
+    // The MCU is maxH by maxV 8x8 blocks (the frame's largest sampling
+    // factors). A component sampled HxV contributes H*V blocks per MCU and its
+    // sample grid is ceil(width*H/maxH) by ceil(height*V/maxV) samples: the
+    // component with the largest sampling factors is full-resolution, and a
+    // component's resolution is its sampling factor over the maximum.
+    let maxH = header.components.map { Int($0.horizontalSampling) }.max() ?? 1
+    let maxV = header.components.map { Int($0.verticalSampling) }.max() ?? 1
+    let mcusW = (header.width + 8 * maxH - 1) / (8 * maxH)
+    let mcusH = (header.height + 8 * maxV - 1) / (8 * maxV)
+
     // Dequantize and inverse-DCT every block into its component's sample grid.
-    // Each component's samples are laid out in a grid of ceil(width/H) by
-    // ceil(height/V) samples (the component's sample resolution).
     var componentSamples: [[[UInt8]]] = []  // per component, row-major samples
     var componentWidths: [Int] = []
     var componentHeights: [Int] = []
@@ -33,16 +41,18 @@ public func decodeJPEGPixels(_ bytes: [UInt8],
     for (cIndex, component) in header.components.enumerated() {
         let h = Int(component.horizontalSampling)
         let v = Int(component.verticalSampling)
-        let samplesW = (header.width + h - 1) / h
-        let samplesH = (header.height + v - 1) / v
+        // The component's sample grid: its resolution is its sampling factor
+        // over the maximum.
+        let samplesW = (header.width * h + maxH - 1) / maxH
+        let samplesH = (header.height * v + maxV - 1) / maxV
         componentWidths.append(samplesW)
         componentHeights.append(samplesH)
         var grid = [[UInt8]](repeating: [UInt8](repeating: 0, count: samplesW), count: samplesH)
         let blocks = cIndex < frame.blocks.count ? frame.blocks[cIndex] : []
         // The blocks are in MCU order within the component: each MCU contributes
-        // an H-by-V group of blocks. Place each block at its MCU position.
-        let mcusW = (header.width + 8 * h - 1) / (8 * h)
-        let mcusH = (header.height + 8 * v - 1) / (8 * v)
+        // an H-by-V group of blocks (bx fastest, then by). Place each block at
+        // its MCU position: the block at (mcuCol, mcuRow, bx, by) covers sample
+        // columns (mcuCol*h + bx)*8 ... and rows (mcuRow*v + by)*8 ...
         var blockIndex = 0
         for mcuRow in 0..<mcusH {
             for mcuCol in 0..<mcusW {
@@ -57,10 +67,9 @@ public func decodeJPEGPixels(_ bytes: [UInt8],
                             ?? [Int](repeating: 1, count: 64)
                         let samples = idctIslow8(coefficients: block, quant: quant)
                         // Place the 8x8 block at its position in the component
-                        // grid: the block's top-left is at (mcuCol*8*h + bx*8,
-                        // mcuRow*8*v + by*8) in the component's sample grid.
-                        let blockX = mcuCol * 8 * h + bx * 8
-                        let blockY = mcuRow * 8 * v + by * 8
+                        // sample grid.
+                        let blockX = (mcuCol * h + bx) * 8
+                        let blockY = (mcuRow * v + by) * 8
                         for row in 0..<8 {
                             let y = blockY + row
                             if y >= samplesH { continue }
