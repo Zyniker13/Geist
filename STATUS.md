@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M2 (Baseline and extended decoding) — in progress: the entropy decoder, the slow integer IDCT, the decode-to-pixels pipeline, the YCbCr-to-RGB conversion, and the fancy upsampling are ported. Grayscale and 4:4:4 color match `djpeg -dct int` byte for byte; the subsampled fixtures (4:2:0, 4:2:2) still mismatch.
-- **Last done:** M2 progress — the AC coefficient placement fixed (grayscale byte-exact); the YCbCr-to-RGB conversion ported exactly from jdcolor.c (4:4:4 byte-exact); the fancy upsampling ported from jdsample.c's h2v1/h1v2/h2v2 triangle filters. The subsampled chroma still mismatches: the reference upsamples within MCU row groups (rowgroup_height, the color_buf alignment) and the whole-grid port does not match the row-group phase and the subsampled component's grid.
+- **Current milestone:** M2 (Baseline and extended decoding) — in progress: the full sequential decode pipeline (entropy → IDCT → upsampling → color conversion) is byte-exact for all thirteen committed sequential fixtures. The remaining work is the right-edge chroma upsampling for odd-width images, the 12-bit path, the progressive decoder (M3), and the encoder.
+- **Last done:** M2 — fixed the component sampling semantics (the sample grid is ceil(width*H/maxH), the block at (mcuCol*h+bx)*8), the upsampling factor (the component's sampling factor over the maximum, not the size ratio), and the odd-dimension upsampling crashes (h2v2/h1v2 wrote past an odd toH). All thirteen sequential fixtures match djpeg -dct int byte for byte; a 32x17 4:2:0 image also matches.
 - **Blocked on:** nothing.
-- **Next step:** M2 — debug the subsampled upsampling: the reference's sep_upsample processes row groups (rowgroup_height per component) and the color conversion reads the color_buf aligned to max_v_samp_factor; port that row-group structure so 4:2:0 and 4:2:2 match `djpeg -dct int` byte for byte, then the 12-bit path, the reference test images, and empty expected-failures.txt.
+- **Next step:** M2 — fix the right-edge chroma upsampling for odd-width images (the last two columns of a 33-wide 4:2:0 image mismatch), then the 12-bit path, the progressive decoder (M3), the reference test images, and emptying expected-failures.txt.
 
 ## M2 debugging notes (for the next session)
 
