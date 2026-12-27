@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M2 (Baseline and extended decoding) — in progress: the full sequential decode pipeline (entropy → IDCT → upsampling → color conversion) is byte-exact for all thirteen committed sequential fixtures, the odd-dimension images, and the reference test images testorig.jpg and testimgint.jpg (227x149). The remaining work is the 12-bit path, the progressive decoder (M3), and the encoder.
-- **Last done:** M2 — fixed the component sampling semantics, the upsampling factor, the odd-dimension upsampling crashes, and the right-edge chroma upsampling for odd-width images (the reference produces 2*inW columns and crops the last). All sequential fixtures, the odd-dimension images, and testorig.jpg/testimgint.jpg match djpeg -dct int byte for byte.
+- **Current milestone:** M2 (Baseline and extended decoding) — the sequential decode pipeline is byte-exact for every fixture (the five baseline qualities, grayscale, jpegtran-copy, optimized-huffman, restart-1, restart-4, the 4:2:0/4:2:2/4:4:4 subsamplings, and the 12-bit fixture) and the reference test images. The conformance harness now enforces the pixel-exact gate against the manifest. M3 (progressive decoding) is next.
+- **Last done:** M2 — the full sequential and 12-bit decode pipeline matches `djpeg -dct int` byte for byte; the conformance harness decodes each fixture, formats its pixels into the reference's PPM/PGM, and compares the SHA-256 to the manifest, failing on any unlisted failure and any listed-but-passing case. expected-failures.txt shrinks from 28 to 2 (the progressive fixtures, M3).
 - **Blocked on:** nothing.
-- **Next step:** M2 — the 12-bit path (precision-12-q90), then the progressive decoder (M3), wiring the pixel gate into the conformance harness, and emptying expected-failures.txt.
+- **Next step:** M3 — progressive decoding (the progressive-default and progressive-custom fixtures), then the encoder.
 
 ## M2 debugging notes (for the next session)
 
