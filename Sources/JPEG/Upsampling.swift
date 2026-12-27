@@ -2,9 +2,18 @@
 /// jdsample.c, matching `djpeg -dct int` byte for byte (ROADMAP M2).
 ///
 /// The reference upsamples a subsampled component to full resolution with a
-/// triangle filter: each output sample is a weighted average of the two
-/// neighbouring input samples, with the weights the reference's coefficient
-/// tables give. This file ports that filter.
+/// triangle filter (linear interpolation between component centers), with an
+/// ordered-dither bias so that 0.5 rounds up or down at alternate pixels rather
+/// than always up. The three common cases are ported here:
+///
+/// - h2v1 (4:2:2): 2:1 horizontal, 1:1 vertical. Each output pair interpolates
+///   between two input samples: the first of a pair is (3*nearer + further + 1)
+///   >> 2, the second (3*nearer + further + 2) >> 2, so 0.5 alternates.
+/// - h1v2 (4:4:0): 1:1 horizontal, 2:1 vertical. Each output row interpolates
+///   vertically between the nearest and next-nearest input row.
+/// - h2v2 (4:2:0): 2:1 horizontal and 2:1 vertical. A 2D triangle filter
+///   (9/16, 3/16, 3/16, 1/16) with the bias (... + 8) >> 4 and (... + 7) >> 4
+///   alternating.
 ///
 /// The reference's code is under the IJG license; this is a port written in this
 /// library's own words.
@@ -12,102 +21,146 @@
 import Foundation
 
 /// Upsample one component's samples from (fromW, fromH) to (toW, toH) with the
-/// reference's triangle filter. For a component sampled HxV, the upsampling
-/// factor is H horizontally and V vertically; the filter is the reference's
-/// `h2vt_scale_1to2` / `h2vt_scale_1toN` family.
-///
-/// M2 implements the common cases: 2x horizontal (4:2:2 and 4:4:0's vertical),
-/// 2x vertical (4:2:0), and 2x both. The filter is the reference's triangle
-/// filter with its exact rounding.
+/// reference's triangle filter, matching jdsample.c's h2v1_fancy_upsample,
+/// h1v2_fancy_upsample, and h2v2_fancy_upsample.
 public func upsampleFancy(_ grid: [[UInt8]], fromW: Int, fromH: Int,
                           toW: Int, toH: Int) -> [[UInt8]] {
-    // The horizontal and vertical upsampling factors.
     let hFactor = toW / fromW
     let vFactor = toH / fromH
-    var out = grid
-    if hFactor > 1 {
-        out = horizontalUpsample(out, fromW: fromW, toW: toW, factor: hFactor)
+    switch (hFactor, vFactor) {
+    case (2, 1):
+        return h2v1Fancy(grid, toW: toW)
+    case (1, 2):
+        return h1v2Fancy(grid, toH: toH)
+    case (2, 2):
+        return h2v2Fancy(grid, toW: toW, toH: toH)
+    default:
+        return boxUpsample(grid, toW: toW, toH: toH, hFactor: hFactor, vFactor: vFactor)
     }
-    if vFactor > 1 {
-        out = verticalUpsample(out, fromH: toW / hFactor, toH: toH, factor: vFactor)
-    }
-    return out
 }
 
-/// The reference's horizontal triangle filter for a factor of 2 (jdsample.c,
-/// h2vt_scale_1to2): each pair of output samples is a weighted average of two
-/// input samples. The weights are the reference's coef table.
-private func horizontalUpsample2(_ row: [UInt8], toW: Int) -> [UInt8] {
-    // The reference's h2vt_scale_1to2 merges two input samples into two output
-    // samples with the weights (15, 7) / 16 and (7, 15) / 16... the exact
-    // weights are in jdsample.c's h2vt_members. For a factor of 2 the filter is
-    // the triangle filter with the reference's rounding.
-    var out = [UInt8](repeating: 0, count: toW)
-    let inW = row.count
-    for i in 0..<toW {
-        let j = i / 2
-        let isOdd = i % 2
-        let a = Int(row[min(j, inW - 1)])
-        let b = Int(row[min(j + 1, inW - 1)])
-        // The reference's triangle filter for factor 2: even outputs weight the
-        // left sample 15/16 and the right 1/16; odd outputs weight the left 1/16
-        // and the right 15/16. (The exact weights are jdsample.c's h2vt_members
-        // for the 1-to-2 case.)
-        if isOdd == 0 {
-            out[i] = UInt8((a * 15 + b * 1 + 8) >> 4)
-        } else {
-            out[i] = UInt8((a * 1 + b * 15 + 8) >> 4)
-        }
-    }
-    return out
-}
-
-private func horizontalUpsample(_ grid: [[UInt8]], fromW: Int, toW: Int,
-                                factor: Int) -> [[UInt8]] {
-    if factor == 2 {
-        return grid.map { horizontalUpsample2($0, toW: toW) }
-    }
-    // General factor: linear interpolation (the reference's h2vt_scale_1toN).
+/// h2v1_fancy_upsample (jdsample.c): 2:1 horizontal, 1:1 vertical. The output
+/// row has twice the input width. The reference writes, per input row:
+///   out[0] = in[0]
+///   out[1] = (in[0]*3 + in[1] + 2) >> 2
+///   for each middle input i: out[2i] = (in[i]*3 + in[i-1] + 1) >> 2,
+///                            out[2i+1] = (in[i]*3 + in[i+1] + 2) >> 2
+///   out[2n-2] = (in[n-1]*3 + in[n-2] + 1) >> 2
+///   out[2n-1] = in[n-1]
+/// where n is the input width.
+private func h2v1Fancy(_ grid: [[UInt8]], toW: Int) -> [[UInt8]] {
     var out = [[UInt8]](repeating: [UInt8](repeating: 0, count: toW), count: grid.count)
-    for (r, row) in grid.enumerated() {
-        for i in 0..<toW {
-            let j = i / factor
-            out[r][i] = row[min(j, row.count - 1)]
+    for (row, inRow) in grid.enumerated() {
+        let n = inRow.count
+        var outRow = out[row]
+        // First column.
+        outRow[0] = inRow[0]
+        outRow[1] = UInt8((Int(inRow[0]) * 3 + Int(inRow[1]) + 2) >> 2)
+        // General case: for input index i from 1 to n-2, the pair at output
+        // positions 2i and 2i+1... the reference's loop runs over the middle
+        // inputs, writing out[2i] and out[2i+1] from in[i], in[i-1], in[i+1].
+        var i = 1
+        while i < n - 1 {
+            let v = Int(inRow[i]) * 3
+            outRow[2 * i] = UInt8((v + Int(inRow[i - 1]) + 1) >> 2)
+            outRow[2 * i + 1] = UInt8((v + Int(inRow[i + 1]) + 2) >> 2)
+            i += 1
         }
+        // Last column.
+        outRow[2 * (n - 1)] = UInt8((Int(inRow[n - 1]) * 3 + Int(inRow[n - 2]) + 1) >> 2)
+        outRow[2 * (n - 1) + 1] = inRow[n - 1]
+        out[row] = outRow
     }
     return out
 }
 
-private func verticalUpsample2(_ grid: [[UInt8]], toH: Int) -> [[UInt8]] {
-    var out = [UInt8](repeating: 0, count: grid.count)
-    // The vertical filter for factor 2 mirrors the horizontal one.
-    var result = [[UInt8]](repeating: [UInt8](repeating: 0, count: grid[0].count), count: toH)
-    for i in 0..<toH {
-        let j = i / 2
-        let isOdd = i % 2
-        let a = grid[min(j, grid.count - 1)]
-        let b = grid[min(j + 1, grid.count - 1)]
-        for c in 0..<a.count {
-            if isOdd == 0 {
-                result[i][c] = UInt8((Int(a[c]) * 15 + Int(b[c]) * 1 + 8) >> 4)
+/// h1v2_fancy_upsample (jdsample.c): 1:1 horizontal, 2:1 vertical. Each output
+/// row interpolates vertically between the nearest and next-nearest input row,
+/// with the bias 1 for the row above and 2 for the row below.
+private func h1v2Fancy(_ grid: [[UInt8]], toH: Int) -> [[UInt8]] {
+    let w = grid[0].count
+    var out = [[UInt8]](repeating: [UInt8](repeating: 0, count: w), count: toH)
+    var inrow = 0
+    var outrow = 0
+    while outrow < toH {
+        for v in 0..<2 {
+            let row0 = grid[min(inrow, grid.count - 1)]
+            let row1: [UInt8]
+            let bias: Int
+            if v == 0 {
+                row1 = grid[max(inrow - 1, 0)]
+                bias = 1
             } else {
-                result[i][c] = UInt8((Int(a[c]) * 1 + Int(b[c]) * 15 + 8) >> 4)
+                row1 = grid[min(inrow + 1, grid.count - 1)]
+                bias = 2
             }
+            var outRow = [UInt8](repeating: 0, count: w)
+            for col in 0..<w {
+                let thiscolsum = Int(row0[col]) * 3 + Int(row1[col])
+                outRow[col] = UInt8((thiscolsum + bias) >> 2)
+            }
+            out[outrow] = outRow
+            outrow += 1
         }
+        inrow += 1
     }
-    _ = out
-    return result
+    return out
 }
 
-private func verticalUpsample(_ grid: [[UInt8]], fromH: Int, toH: Int,
-                              factor: Int) -> [[UInt8]] {
-    if factor == 2 {
-        return verticalUpsample2(grid, toH: toH)
+/// h2v2_fancy_upsample (jdsample.c): 2:1 horizontal and 2:1 vertical. A 2D
+/// triangle filter (9/16, 3/16, 3/16, 1/16) with the ordered-dither bias. The
+/// reference processes each output row by interpolating horizontally between
+/// two vertically-interpolated column sums.
+private func h2v2Fancy(_ grid: [[UInt8]], toW: Int, toH: Int) -> [[UInt8]] {
+    let inW = grid[0].count
+    var out = [[UInt8]](repeating: [UInt8](repeating: 0, count: toW), count: toH)
+    var inrow = 0
+    var outrow = 0
+    while outrow < toH {
+        for v in 0..<2 {
+            let row0 = grid[min(inrow, grid.count - 1)]
+            let row1 = v == 0 ? grid[max(inrow - 1, 0)] : grid[min(inrow + 1, grid.count - 1)]
+            var outRow = [UInt8](repeating: 0, count: toW)
+            // The reference walks the input columns, maintaining thiscolsum,
+            // lastcolsum, nextcolsum (each a vertical interpolation of two
+            // input columns), and writes two output samples per step.
+            var thiscolsum = Int(row0[0]) * 3 + Int(row1[0])
+            var nextcolsum = Int(row0[1]) * 3 + Int(row1[1])
+            outRow[0] = UInt8((thiscolsum * 4 + 8) >> 4)
+            outRow[1] = UInt8((thiscolsum * 3 + nextcolsum + 7) >> 4)
+            var lastcolsum = thiscolsum
+            thiscolsum = nextcolsum
+            var col = 2
+            while col < inW - 1 {
+                nextcolsum = Int(row0[col]) * 3 + Int(row1[col])
+                outRow[col * 2 - 2] = UInt8((thiscolsum * 3 + lastcolsum + 8) >> 4)
+                outRow[col * 2 - 1] = UInt8((thiscolsum * 3 + nextcolsum + 7) >> 4)
+                lastcolsum = thiscolsum
+                thiscolsum = nextcolsum
+                col += 1
+            }
+            outRow[toW - 2] = UInt8((thiscolsum * 3 + lastcolsum + 8) >> 4)
+            outRow[toW - 1] = UInt8((thiscolsum * 4 + 7) >> 4)
+            out[outrow] = outRow
+            outrow += 1
+        }
+        inrow += 1
     }
-    var result = [[UInt8]](repeating: [UInt8](repeating: 0, count: grid[0].count), count: toH)
-    for i in 0..<toH {
-        let j = i / factor
-        result[i] = grid[min(j, grid.count - 1)]
+    return out
+}
+
+/// The reference's int_upsample (box filter) for other integral sampling
+/// ratios: replicate each input sample hFactor times horizontally and
+/// duplicate rows vFactor times vertically.
+private func boxUpsample(_ grid: [[UInt8]], toW: Int, toH: Int,
+                         hFactor: Int, vFactor: Int) -> [[UInt8]] {
+    var out = [[UInt8]](repeating: [UInt8](repeating: 0, count: toW), count: toH)
+    for outRow in 0..<toH {
+        let inRow = min(outRow / max(vFactor, 1), grid.count - 1)
+        for outCol in 0..<toW {
+            let inCol = min(outCol / max(hFactor, 1), grid[inRow].count - 1)
+            out[outRow][outCol] = grid[inRow][inCol]
+        }
     }
-    return result
+    return out
 }
