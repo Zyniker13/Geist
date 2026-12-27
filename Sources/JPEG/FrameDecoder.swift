@@ -93,7 +93,17 @@ public func decodeEntropyCodedData(_ bytes: [UInt8],
             // entropy-coded data (its 0xFF bytes are stuffed, not markers), so
             // the walk stops here and the scan decoder reads the segment.
             scans.append((parser.position, marker))
-            break
+            if !(header?.isProgressive ?? false) {
+                // A sequential file has one scan; stop (the entropy decoder
+                // reads the segment from here).
+                break
+            }
+            // A progressive file has several scans. After this scan's entropy
+            // segment, resume the marker walk to find the next scan. The
+            // segment ends at the next marker; the entropy decoder consumes it,
+            // so skip past it here by finding the next 0xFF marker.
+            parser.position = nextMarkerOffset(after: parser.position, in: bytes)
+            continue
         case 0xD9:
             // End Of Image (§B.1.1): stop; the rest is trailing data.
             break
@@ -128,10 +138,21 @@ public func decodeEntropyCodedData(_ bytes: [UInt8],
         blocksPerComponent.append(mcusW * mcusH * h * v)
     }
 
-    // Decode each scan's entropy-coded segment. For M1 (baseline sequential),
-    // each scan covers the whole frame; the scan's segment runs from the byte
-    // after its header to the next marker. The scan decoder decodes MCU by MCU
-    // with per-component DC prediction (§B.2.3.1).
+    // Decode each scan's entropy-coded segment. For a sequential file there is
+    // one scan covering the whole frame; the scan decoder decodes MCU by MCU
+    // with per-component DC prediction (§B.2.3.1). For a progressive file the
+    // scans refine a shared coefficient array (spectral selection and successive
+    // approximation, §B.2.3); the progressive decoder refines the coefficients
+    // in natural order and the result is converted to zigzag at the end.
+    if frameHeader.isProgressive {
+        return try decodeProgressiveFrame(bytes: bytes, frameHeader: frameHeader, scans: scans,
+                                          quantizationTables: quantizationTables,
+                                          restartInterval: restartInterval,
+                                          mcusW: mcusW, mcusH: mcusH,
+                                          blocksPerComponent: blocksPerComponent,
+                                          huffmanTables: huffmanTables, limits: limits)
+    }
+
     var allBlocks: [[CoefficientBlock]] = []
     allBlocks.reserveCapacity(frameHeader.componentCount)
 
@@ -190,6 +211,105 @@ public func decodeEntropyCodedData(_ bytes: [UInt8],
                              blocks: grouped, blocksPerComponent: blocksPerComponent)
 }
 
+/// Decode a progressive frame: run each scan's entropy-coded segment through the
+/// progressive decoder, refining a shared natural-order coefficient array, then
+/// convert the coefficients to zigzag order for the IDCT. The scans are the
+/// frame's SOS segments in order (§B.2.3).
+func decodeProgressiveFrame(bytes: [UInt8], frameHeader: FrameHeader,
+                            scans: [(Int, JPEGMarker)],
+                            quantizationTables: [UInt8: QuantizationTable],
+                            restartInterval: Int, mcusW: Int, mcusH: Int,
+                            blocksPerComponent: [Int],
+                            huffmanTables: [UInt8: HuffmanTable],
+                            limits: JPEGLimits) throws -> FrameCoefficients {
+    // The frame's coefficients in natural order: one block per (component,
+    // MCU-block), each 64 values. The progressive decoder refines them in place.
+    var coefficients: [[Int]] = []
+    for count in blocksPerComponent {
+        for _ in 0..<count {
+            coefficients.append([Int](repeating: 0, count: 64))
+        }
+    }
+
+    for scan in scans {
+        guard let scanData = scan.1.data,
+              scanData.count >= 1 + scanComponentCount(scan.1.data) * 2 + 3 else {
+            throw JPEGError(rule: "the scan header is too short", offset: scan.1.offset,
+                            section: "B.2.3.1.1")
+        }
+        let ns = Int(scanData[0])
+        // The scan's spectral band and successive-approximation point (§B.2.3.1):
+        // Ss, Se, then the Ah/Al byte (Ah in the high nibble, Al in the low).
+        let ss = Int(scanData[1 + ns * 2])
+        let se = Int(scanData[2 + ns * 2])
+        let ahAl = Int(scanData[3 + ns * 2])
+        let ah = ahAl >> 4
+        let al = ahAl & 0x0F
+        let kind = ProgressiveScanKind.classify(ss: ss, se: se, ah: ah, al: al)
+
+        // The scan's components (§B.2.3.1.1).
+        var scanComponents: [ProgressiveScanComponent] = []
+        var mcuBlockIndex = 0
+        for i in 0..<ns {
+            let base = 1 + i * 2
+            let componentId = scanData[base]
+            let selectors = scanData[base + 1]
+            let dcId = selectors & 0x0F
+            let acId = selectors >> 4
+            guard let frameComponent = frameHeader.components.first(where: { $0.id == componentId }),
+                  let componentIndex = frameHeader.components.firstIndex(where: { $0.id == componentId }) else {
+                throw JPEGError(rule: "the scan names component \(componentId), which the frame does not have",
+                                offset: scan.1.offset, section: "B.2.3.1.1")
+            }
+            let dcTable = try huffmanTable(for: 0, id: dcId, tables: huffmanTables,
+                                           offset: scan.1.offset)
+            let acTable = try huffmanTable(for: 1, id: acId, tables: huffmanTables,
+                                           offset: scan.1.offset)
+            let h = Int(frameComponent.horizontalSampling)
+            let v = Int(frameComponent.verticalSampling)
+            scanComponents.append(ProgressiveScanComponent(
+                horizontalSampling: h, verticalSampling: v,
+                dcDecoder: try HuffmanDecoder(dcTable),
+                acDecoder: try HuffmanDecoder(acTable),
+                componentIndex: componentIndex, mcuIndex: mcuBlockIndex))
+            mcuBlockIndex += h * v
+        }
+
+        var decoder = ProgressiveScanDecoder(
+            kind: kind, ss: ss, se: se, al: al, components: scanComponents,
+            restartInterval: restartInterval, mcuRows: mcusH, mcuColumns: mcusW,
+            blocksInMCU: scanComponents.reduce(0) { $0 + $1.blocksPerMCU },
+            coefficients: coefficients, blocksPerComponent: blocksPerComponent)
+        let segment = restartInterval > 0
+            ? entropySegmentWithRestarts(bytes: bytes, from: scan.0, limits: limits)
+            : entropySegment(bytes: bytes, from: scan.0, limits: limits)
+        var reader = BitReader(segment)
+        coefficients = try decoder.decode(reader: &reader)
+    }
+
+    // Convert the natural-order coefficients to zigzag order for the IDCT, and
+    // regroup per component.
+    var grouped: [[CoefficientBlock]] = []
+    var offset = 0
+    for count in blocksPerComponent {
+        var compBlocks: [[Int]] = []
+        for _ in 0..<count {
+            let natural = coefficients[offset]
+            offset += 1
+            // Convert natural order to zigzag: block[zig] = natural[zigzagOrder[zig]].
+            var zigzag = [Int](repeating: 0, count: 64)
+            for zig in 0..<64 {
+                zigzag[zig] = natural[zigzagOrder[zig]]
+            }
+            compBlocks.append(zigzag)
+        }
+        grouped.append(compBlocks)
+    }
+
+    return FrameCoefficients(header: frameHeader, quantizationTables: quantizationTables,
+                             blocks: grouped, blocksPerComponent: blocksPerComponent)
+}
+
 /// The number of components a scan names (the scan header's first byte after
 /// the marker count; §B.2.3.1.1). For baseline sequential it is the number of
 /// components the scan covers, usually all of them.
@@ -207,6 +327,28 @@ func huffmanTable(for tableClass: UInt8, id: UInt8,
                         offset: offset, section: "B.2.4.3")
     }
     return table
+}
+
+/// The offset of the next 0xFF marker byte at or after `start`, skipping stuffed
+/// 0xFF00 bytes and fill 0xFF bytes. Used to resume the marker walk after a
+/// progressive scan's entropy-coded segment (§B.2.3.1).
+func nextMarkerOffset(after start: Int, in bytes: [UInt8]) -> Int {
+    var i = start
+    while i + 1 < bytes.count {
+        if bytes[i] == 0xFF {
+            if bytes[i + 1] == 0x00 {
+                i += 2  // a stuffed byte, not a marker
+                continue
+            }
+            if bytes[i + 1] == 0xFF {
+                i += 1  // fill
+                continue
+            }
+            return i  // a marker
+        }
+        i += 1
+    }
+    return bytes.count
 }
 
 /// The entropy-coded segment of a scan: the bytes from `start` up to the next
