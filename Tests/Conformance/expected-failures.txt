@@ -1,0 +1,28 @@
+# Expected failures
+
+One file and reason per line. The harness fails on any failing case the
+list doesn't name, and on any listed case that passes, so the list only
+ever shrinks.
+
+M0: the library does not decode anything yet, so every case fails.
+
+baseline-q10.jpg M0: no decoder yet
+baseline-q100.jpg M0: no decoder yet
+baseline-q50.jpg M0: no decoder yet
+baseline-q75.jpg M0: no decoder yet
+baseline-q90.jpg M0: no decoder yet
+grayscale-q90.jpg M0: no decoder yet
+jpegtran-copy.jpg M0: no decoder yet
+optimized-huffman.jpg M0: no decoder yet
+precision-12-q90.jpg M0: no decoder yet
+progressive-custom.jpg M0: no decoder yet
+progressive-default.jpg M0: no decoder yet
+restart-1.jpg M0: no decoder yet
+restart-4.jpg M0: no decoder yet
+subsampling-420.jpg M0: no decoder yet
+subsampling-422.jpg M0: no decoder yet
+subsampling-444.jpg M0: no decoder yet
+testimages/monkey12.jpg M0: no decoder yet
+testimages/testimgari.jpg M0: no decoder yet
+testimages/testimgint.jpg M0: no decoder yet
+testimages/testorig.jpg M0: no decoder yet

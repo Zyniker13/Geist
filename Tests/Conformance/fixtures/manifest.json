@@ -1,0 +1,22 @@
+{
+  "generated_by": "scripts/make-fixtures.sh",
+  "reference": "libjpeg-turbo 3.2.2 (djpeg -dct int)",
+  "fixtures": {
+    "baseline-q10": {"sha256": "5ceb825cdd59091e98923f4cb808ea454dc188905fb5d7ac9a0ce011d7611361", "description": "baseline RGB quality 10"},
+    "baseline-q50": {"sha256": "e7bdebb9f17c007d2ce67a57709866dd68dfcd45190f1aa95273a43109ed3193", "description": "baseline RGB quality 50"},
+    "baseline-q75": {"sha256": "1b7d9f352495ef8aec502c1372924c84d253b547e43b19fba067c486cac01349", "description": "baseline RGB quality 75"},
+    "baseline-q90": {"sha256": "025102ee6c6a3adee27f1f98c66298792cf81e248b88928527b62bce2aa352a1", "description": "baseline RGB quality 90"},
+    "baseline-q100": {"sha256": "3bce9c71418388a3adf1280eff13533b10861c0922767948dc8df97e7b0440ea", "description": "baseline RGB quality 100"},
+    "subsampling-444": {"sha256": "061a341144a591a7bb9a8225a15473a0f0ad8c6d6ae55b14d2d5173f282bdd53", "description": "subsampling 444 quality 90"},
+    "subsampling-422": {"sha256": "cf3165ba69c42d69f5fb713c2b7fea648ab483a8cadb52b38452c649f32f5621", "description": "subsampling 422 quality 90"},
+    "subsampling-420": {"sha256": "025102ee6c6a3adee27f1f98c66298792cf81e248b88928527b62bce2aa352a1", "description": "subsampling 420 quality 90"},
+    "grayscale-q90": {"sha256": "84cb7b95cff373cb41e0cdd55732992b911839102d697f619b22418ba28eb07f", "description": "grayscale quality 90"},
+    "precision-12-q90": {"sha256": "2c999f74a04adca0e706e849b69eeef5e021d8b4408bbee121712d27c3643d2d", "description": "12-bit precision quality 90"},
+    "progressive-default": {"sha256": "025102ee6c6a3adee27f1f98c66298792cf81e248b88928527b62bce2aa352a1", "description": "progressive default quality 90"},
+    "progressive-custom": {"sha256": "025102ee6c6a3adee27f1f98c66298792cf81e248b88928527b62bce2aa352a1", "description": "progressive custom scan script quality 90"},
+    "restart-1": {"sha256": "025102ee6c6a3adee27f1f98c66298792cf81e248b88928527b62bce2aa352a1", "description": "restart interval 1 quality 90"},
+    "restart-4": {"sha256": "025102ee6c6a3adee27f1f98c66298792cf81e248b88928527b62bce2aa352a1", "description": "restart interval 4 quality 90"},
+    "optimized-huffman": {"sha256": "025102ee6c6a3adee27f1f98c66298792cf81e248b88928527b62bce2aa352a1", "description": "optimized Huffman tables quality 90"},
+    "jpegtran-copy": {"sha256": "025102ee6c6a3adee27f1f98c66298792cf81e248b88928527b62bce2aa352a1", "description": "jpegtran lossless copy of baseline-q90"}
+  }
+}
