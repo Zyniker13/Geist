@@ -1,30 +1,24 @@
 # Status
 
-- **Current milestone:** M0 (Skeleton, data, and CI) — done: the package, scripts, CI, the vendored libjpeg-turbo 3.2.2 sources and test images with SOURCE.md, the fixture generator and its committed output (16 fixtures), and the conformance harness are in place; check.sh passes locally; CI will run on push.
-- **Last done:** M0 — `Package.swift` with the `JPEG` library and two test targets; `scripts/check.sh`, `scripts/run-bounded.py`, `scripts/build-reference.sh` (builds djpeg/cjpeg/jpegtran from the vendored sources with CMake), `scripts/make-fixtures.sh` (16 fixtures from two committed source pictures, each recorded with the SHA-256 of `djpeg -dct int`'s output); `.github/workflows/ci.yml` (ubuntu + macos, pinned checkout, `contents: read`); the vendored libjpeg-turbo 3.2.2 under `vendor/` with `vendor/SOURCE.md`; the four reference test images and the 16 fixtures committed under `Tests/Conformance/`; the conformance harness lists every case in `expected-failures.txt` (20 entries: 16 fixtures + 4 test images).
+- **Current milestone:** M1 (Markers and entropy decoding) — done: the marker parser, the frame/table parsers, the Huffman decoder, the bit reader, the MCU-interleaved scan decoder with per-component DC prediction, ZRL/EOB, and restart intervals produce quantized coefficient blocks; 14 of 16 fixtures decode to their frame's exact block count; section-named unit tests cover each rule; the bad-files cases give their errors; check.sh green.
+- **Last done:** M1 — the marker parser (T.81 Annex B) with the SOI check, segment lengths, fill bytes, and standalone markers; the frame header, DQT, and DHT parsers; the Huffman decoder with the canonical code construction and the standard's EXTEND rule; the bit reader; the zigzag order; the MCU-interleaved scan decoder with per-component DC prediction, ZRL, EOB, and restart-marker handling (DRI parsed, markers skipped, predictors reset); 15 section-named unit tests; bad-files.json with its generator and harness test. 14/16 fixtures decode (the two progressive ones are M3).
 - **Blocked on:** nothing.
-- **Next step:** M1 — the marker parser, every table, Huffman decoding, DC prediction, and restart intervals, producing quantized coefficients.
+- **Next step:** M2 — dequantization, the slow integer IDCT, upsampling, and color conversion for every sequential image, 8-bit and 12-bit; every sequential reference image and fixture matches `djpeg -dct int` byte for byte.
 
 ## Starting pass counts (2026-12-27)
 
-The library does not decode anything at M0, so every conformance case fails.
+The library does not decode pixels at M1 (the entropy decoder stops at the
+quantized coefficients); the pixel-match gate is M2.
 
-| Suite | Cases | Pass | Expected failures |
+| Suite | Cases | Entropy decode | Expected failures |
 |---|---|---|---|
-| Reference test images | 4 | 0 | 4 |
-| Fixtures | 16 | 0 | 16 |
+| Reference test images | 4 | pending M2 | 4 |
+| Fixtures | 16 | 14 (2 progressive are M3) | 16 |
 
-`expected-failures.txt` lists all 20. The harness fails on any failing case
-the list doesn't name, and on any listed case that passes, so the list only
-ever shrinks.
-
-The fixtures were generated with libjpeg-turbo 3.2.2's `cjpeg` and `jpegtran`
-from two committed source pictures (`Tests/Conformance/fixtures/sources/`);
-`scripts/make-fixtures.sh` regenerates them and `scripts/check.sh` verifies
-the committed set is in sync when the reference tools are built. CMYK is
-deferred: cjpeg cannot make a CMYK JPEG from a PPM source and no CMYK test
-image is vendored, so the CMYK fixture is added when the encoder (M4) lands
-or a CMYK source picture is committed.
+`expected-failures.txt` lists all cases until the pixel gate (M2) lands. The
+fixtures were generated with libjpeg-turbo 3.2.2's `cjpeg` and `jpegtran` from
+two committed source pictures; `scripts/make-fixtures.sh` regenerates them and
+`scripts/check.sh` verifies the committed set is in sync.
 
 ## Needs the Maintainer
 
@@ -35,3 +29,6 @@ or a CMYK source picture is committed.
 - 2026-12-27: repository set up with README, AGENTS, ROADMAP, and STATUS.
 - 2026-12-27: M0 — package, scripts, CI, vendored libjpeg-turbo 3.2.2, the
   fixture generator and its committed output, and the conformance harness.
+- 2026-12-27: M1 — markers, tables, Huffman decoding, MCU-interleaved scan
+  decoding with per-component DC prediction, restart intervals; 14/16 fixtures
+  decode to their block count.

@@ -60,6 +60,16 @@ public struct MarkerParser {
     /// Throws `JPEGError` when the input ends mid-marker, when a segment's
     /// length runs past the end, or when a marker size limit is exceeded.
     public mutating func nextMarker() throws -> JPEGMarker? {
+        // The first marker must be the SOI (§B.1.1): the input starts with the
+        // two-byte signature 0xFF 0xD8.
+        if position == 0 {
+            guard bytes.count >= 2, bytes[0] == 0xFF, bytes[1] == 0xD8 else {
+                throw JPEGError(rule: "the input does not start with the SOI marker",
+                                offset: 0, section: "B.1.1")
+            }
+            position = 2
+            return JPEGMarker(code: 0xD8, data: nil, offset: 0)
+        }
         // Find the 0xFF marker byte. Fill bytes before it are entropy-coded
         // data or padding; the caller (the entropy decoder) consumes those, so
         // here we just skip to the next 0xFF.

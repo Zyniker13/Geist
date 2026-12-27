@@ -1,0 +1,38 @@
+{
+  "cases": {
+    "marker-length-past-end": {
+      "bytes_hex": "ffd8ffdb7f7f",
+      "description": "a segment's length runs past the end of the input",
+      "error": {
+        "rule_contains": "runs past the end",
+        "section": "B.1.1.2"
+      }
+    },
+    "missing-quantization-table": {
+      "bytes_hex": "ffd8ffdb00430010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010ffc0000b080008000801011101ffc40014000100000000000000000000000000000000ffc40014100001000000000000000000000000000000ffda0008010100003f0000000000ffd9",
+      "description": "the frame names a quantization table that is not defined",
+      "error": {
+        "rule_contains": "quantization table",
+        "section": "B.2.4.1"
+      },
+      "note": "M1 stops at the coefficients, so this decodes; M2 rejects it"
+    },
+    "missing-soi": {
+      "bytes_hex": "ffdb00430010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010ffc0000b080008000801011100ffc40014000100000000000000000000000000000000ffc40014100001000000000000000000000000000000ffda0008010100003f0000000000ffd9",
+      "description": "the file does not start with the SOI marker",
+      "error": {
+        "rule_contains": "does not start with the SOI",
+        "section": "B.1.1"
+      }
+    },
+    "scan-missing-component": {
+      "bytes_hex": "ffd8ffdb00430010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010ffc0000b080008000801011100ffc40014000100000000000000000000000000000000ffc40014100001000000000000000000000000000000ffda0008010200003f0000000000ffd9",
+      "description": "the scan names a component the frame does not have",
+      "error": {
+        "rule_contains": "which the frame does not have",
+        "section": "B.2.3.1.1"
+      }
+    }
+  },
+  "generated_by": "scripts/make-bad-files.py"
+}

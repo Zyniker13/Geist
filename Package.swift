@@ -30,6 +30,7 @@ let package = Package(
                 .copy("testimages"),
                 .copy("fixtures"),
                 .copy("expected-failures.txt"),
+                .copy("bad-files.json"),
                 .copy("SOURCE.md"),
             ]
         ),
