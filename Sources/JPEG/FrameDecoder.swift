@@ -139,7 +139,16 @@ public func decodeEntropyCodedData(_ bytes: [UInt8],
     for component in frameHeader.components {
         let h = Int(component.horizontalSampling)
         let v = Int(component.verticalSampling)
-        blocksPerComponent.append(mcusW * mcusH * h * v)
+        // The component's block count is the number of 8x8 blocks in its sample
+        // grid: its resolution is its sampling factor over the frame's maximum
+        // (the component with the largest factors is full-resolution), so the
+        // grid is ceil(width*H/maxH) by ceil(height*V/maxV) samples, and the
+        // blocks tile that grid. This matches the sample grid the pixel pipeline
+        // builds (DecodePixels.swift); the MCU-grid formula (MCUs * H * V)
+        // overcounts the edge blocks of a partial MCU row or column.
+        let samplesW = (frameHeader.width * h + maxH - 1) / maxH
+        let samplesH = (frameHeader.height * v + maxV - 1) / maxV
+        blocksPerComponent.append(((samplesW + 7) / 8) * ((samplesH + 7) / 8))
     }
 
     // Decode each scan's entropy-coded segment. For a sequential file there is
@@ -177,8 +186,8 @@ public func decodeEntropyCodedData(_ bytes: [UInt8],
             let base = 1 + i * 2
             let componentId = scanData[base]
             let selectors = scanData[base + 1]
-            let dcId = selectors & 0x0F
-            let acId = selectors >> 4
+            let dcId = selectors >> 4
+            let acId = selectors & 0x0F
             guard let frameComponent = frameHeader.components.first(where: { $0.id == componentId }) else {
                 throw JPEGError(rule: "the scan names component \(componentId), which the frame does not have",
                                 offset: scan.marker.offset, section: "B.2.3.1.1")
@@ -260,8 +269,8 @@ func decodeProgressiveFrame(bytes: [UInt8], frameHeader: FrameHeader,
             let base = 1 + i * 2
             let componentId = scanData[base]
             let selectors = scanData[base + 1]
-            let dcId = selectors & 0x0F
-            let acId = selectors >> 4
+            let dcId = selectors >> 4
+            let acId = selectors & 0x0F
             guard let frameComponent = frameHeader.components.first(where: { $0.id == componentId }),
                   let componentIndex = frameHeader.components.firstIndex(where: { $0.id == componentId }) else {
                 throw JPEGError(rule: "the scan names component \(componentId), which the frame does not have",
@@ -286,6 +295,8 @@ func decodeProgressiveFrame(bytes: [UInt8], frameHeader: FrameHeader,
                 acDecoder = try HuffmanDecoder(huffmanTable(for: 1, id: acId, tables: scan.tables,
                                                              offset: scan.marker.offset))
             }
+            _ = acId  // the AC table selector, used above for AC scans
+            _ = dcId
             let h = Int(frameComponent.horizontalSampling)
             let v = Int(frameComponent.verticalSampling)
             scanComponents.append(ProgressiveScanComponent(
@@ -300,16 +311,27 @@ func decodeProgressiveFrame(bytes: [UInt8], frameHeader: FrameHeader,
             kind: kind, ss: ss, se: se, al: al, components: scanComponents,
             restartInterval: restartInterval, mcuRows: mcusH, mcuColumns: mcusW,
             blocksInMCU: scanComponents.reduce(0) { $0 + $1.blocksPerMCU },
+            imageWidth: frameHeader.width, imageHeight: frameHeader.height,
+            frameComponents: frameHeader.components.map {
+                (horizontalSampling: Int($0.horizontalSampling), verticalSampling: Int($0.verticalSampling))
+            },
             coefficients: coefficients, blocksPerComponent: blocksPerComponent)
         let segment = restartInterval > 0
             ? entropySegmentWithRestarts(bytes: bytes, from: scan.startOffset, limits: limits)
             : entropySegment(bytes: bytes, from: scan.startOffset, limits: limits)
         var reader = BitReader(segment)
-        coefficients = try decoder.decode(reader: &reader)
+        do {
+            coefficients = try decoder.decode(reader: &reader)
+        } catch {
+            throw error
+        }
     }
 
     // Convert the natural-order coefficients to zigzag order for the IDCT, and
-    // regroup per component.
+    // regroup per component. The coefficients are indexed by the component's
+    // block-raster position (row * gridWidth + col); regroup them into the
+    // component's block array in that same raster order, which is the order the
+    // pixel pipeline places them.
     var grouped: [[CoefficientBlock]] = []
     var offset = 0
     for count in blocksPerComponent {

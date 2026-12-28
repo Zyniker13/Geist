@@ -79,11 +79,39 @@ struct ProgressiveScanDecoder {
     /// The blocks in the MCU, in the MCU's block order: each component's H*V
     /// blocks, the component order, within each MCU.
     let blocksInMCU: Int
-
+    /// The image's width and height in pixels, for the component block grids.
+    let imageWidth: Int
+    let imageHeight: Int
+    /// The frame's components' sampling factors, in frame order. The block grids
+    /// are indexed by the component's FRAME index (a scan covers a subset of the
+    /// frame's components).
+    let frameComponents: [(horizontalSampling: Int, verticalSampling: Int)]
     /// The frame's coefficients, in natural order, one block per (component,
     /// MCU-block), refined in place across scans. Indexed by
     /// `componentIndex * blocksPerComponent + mcuBlockIndex`.
     var coefficients: [[Int]]
+    /// Each component's block count, in frame order.
+    var blocksPerComponent: [Int] = []
+
+    /// Each component's block-grid width, indexed by the component's FRAME index
+    /// (the scan covers a subset of the frame's components, so the grid is built
+    /// over all frame components, not just the scan's).
+    var componentBlockWidths: [Int] {
+        let maxH = frameComponents.map { $0.horizontalSampling }.max() ?? 1
+        return frameComponents.map { comp in
+            let samplesW = (imageWidth * comp.horizontalSampling + maxH - 1) / maxH
+            return (samplesW + 7) / 8
+        }
+    }
+
+    /// Each component's block-grid height, indexed by the component's FRAME index.
+    var componentBlockHeights: [Int] {
+        let maxV = frameComponents.map { $0.verticalSampling }.max() ?? 1
+        return frameComponents.map { comp in
+            let samplesH = (imageHeight * comp.verticalSampling + maxV - 1) / maxV
+            return (samplesH + 7) / 8
+        }
+    }
 
     /// Decode the scan, refining `coefficients` in place. Returns the updated
     /// coefficients.
@@ -92,19 +120,26 @@ struct ProgressiveScanDecoder {
         // Per-component DC predictors and the AC EOB run, reset at restarts.
         var lastDCVal = [Int](repeating: 0, count: components.count)
         var eobRun = 0
-        var mcuIndex = 0
-        // The within-component block counter per component: the component's
-        // blocks are laid out in MCU order, so the block at MCU m within-MCU
-        // index b is at base[componentIndex] + m * (h*v) + b.
-        var compBlockCount = [Int](repeating: 0, count: components.count)
+        let gridWidths = componentBlockWidths
+        let gridHeights = componentBlockHeights
+        // Each component's base block offset in the flat coefficient array.
+        var bases: [Int] = []
+        var running = 0
+        for count in blocksPerComponent { bases.append(running); running += count }
 
-        for _ in 0..<totalMCUs {
+        for mcuIndex in 0..<totalMCUs {
             if restartInterval > 0 && mcuIndex > 0 && mcuIndex % restartInterval == 0 {
                 try reader.skipRestartMarker()
                 lastDCVal = [Int](repeating: 0, count: components.count)
                 eobRun = 0
             }
-            // The MCU's blocks, in the MCU's block order.
+            // The MCU's position in the MCU grid (raster order: row by row).
+            let mcuRow = mcuIndex / mcuColumns
+            let mcuCol = mcuIndex % mcuColumns
+            // The MCU's blocks, in the MCU's block order. A block whose
+            // component has no more blocks in its sample grid (the image's edge
+            // blocks of a partial MCU) is not coded in the stream; skip it
+            // without reading.
             for blkn in 0..<blocksInMCU {
                 // Find which component and which block within it.
                 var remaining = blkn
@@ -119,42 +154,67 @@ struct ProgressiveScanDecoder {
                     remaining -= comp.blocksPerMCU
                 }
                 let comp = components[compIdx]
-                // The coefficient block index in the flat array: the component's
-                // base plus its within-component block counter (which advances
-                // by the component's blocks-per-MCU each MCU).
-                let blockIndex = blockIndexForComponent(
-                    comp.componentIndex, compBlockCount[compIdx])
-                compBlockCount[compIdx] += 1
+                // The component's sample grid in blocks: its resolution is its
+                // sampling factor over the frame's maximum, so the grid is
+                // ceil(width*H/maxH) by ceil(height*V/maxV) samples and the
+                // blocks tile it. The MCU's block at (bx, by) within the component
+                // lands at the component's block-raster position
+                // (mcuCol*h + bx, mcuRow*v + by).
+                let h = comp.horizontalSampling
+                let v = comp.verticalSampling
+                let bx = blockIdxInComp % h
+                let by = blockIdxInComp / h
+                let blockCol = mcuCol * h + bx
+                let blockRow = mcuRow * v + by
+                let ci = comp.componentIndex
+                precondition(ci < gridWidths.count && ci < gridHeights.count && ci < bases.count,
+                             "componentIndex \(ci) out of range (gridWidths.count=\(gridWidths.count))")
+                // The edge blocks of a partial MCU ARE coded in the stream (the
+                // encoder codes every MCU block); they are decoded and discarded
+                // rather than skipped, so the bit reader stays in step. Skipping
+                // them would desync the scan.
+                let inGrid = blockCol < gridWidths[ci] && blockRow < gridHeights[ci]
+                let blockIndex = inGrid
+                    ? bases[ci] + blockRow * gridWidths[ci] + blockCol
+                    : -1  // a discard target
+                precondition(blockIndex >= -1 && blockIndex < coefficients.count,
+                             "blockIndex \(blockIndex) out of range (coefficients.count=\(coefficients.count), comp=\(comp.componentIndex), row=\(blockRow), col=\(blockCol), gridW=\(gridWidths[ci]))")
                 switch kind {
                 case .dcFirst:
-                    try decodeDCFirst(reader: &reader, compIdx: compIdx,
-                                      lastDCVal: &lastDCVal[compIdx], blockIndex: blockIndex)
+                    if inGrid {
+                        try decodeDCFirst(reader: &reader, compIdx: compIdx,
+                                          lastDCVal: &lastDCVal[compIdx], blockIndex: blockIndex)
+                    } else {
+                        try decodeDCFirstDiscard(reader: &reader, compIdx: compIdx,
+                                                 lastDCVal: &lastDCVal[compIdx])
+                    }
                 case .acFirst:
-                    eobRun = try decodeACFirst(reader: &reader, compIdx: compIdx,
-                                               eobRun: eobRun, blockIndex: blockIndex)
+                    if inGrid {
+                        eobRun = try decodeACFirst(reader: &reader, compIdx: compIdx,
+                                                   eobRun: eobRun, blockIndex: blockIndex)
+                    } else {
+                        eobRun = try decodeACFirstDiscard(reader: &reader, compIdx: compIdx,
+                                                          eobRun: eobRun)
+                    }
                 case .dcRefine:
-                    try decodeDCRefine(reader: &reader, al: al, blockIndex: blockIndex)
+                    if inGrid {
+                        try decodeDCRefine(reader: &reader, al: al, blockIndex: blockIndex)
+                    } else {
+                        try reader.readBits(1)  // the refinement bit, discarded
+                    }
                 case .acRefine:
-                    eobRun = try decodeACRefine(reader: &reader, compIdx: compIdx,
-                                                eobRun: eobRun, blockIndex: blockIndex)
+                    if inGrid {
+                        eobRun = try decodeACRefine(reader: &reader, compIdx: compIdx,
+                                                    eobRun: eobRun, blockIndex: blockIndex)
+                    } else {
+                        eobRun = try decodeACRefineDiscard(reader: &reader, compIdx: compIdx,
+                                                           eobRun: eobRun)
+                    }
                 }
             }
-            mcuIndex += 1
         }
         return coefficients
     }
-
-    /// The flat block index for a component's blockIdxInComp-th block. The
-    /// blocks are grouped per component in the frame's component order; each
-    /// component has its own block count, so the offset is the sum of the
-    /// preceding components' counts.
-    func blockIndexForComponent(_ componentIndex: Int, _ blockIdxInComp: Int) -> Int {
-        var offset = 0
-        for i in 0..<componentIndex { offset += blocksPerComponent[i] }
-        return offset + blockIdxInComp
-    }
-
-    var blocksPerComponent: [Int] = []
 
     // MARK: - The four MCU decoders (jdphuff.c).
 
@@ -172,6 +232,24 @@ struct ProgressiveScanDecoder {
         value += lastDCVal
         lastDCVal = value
         coefficients[blockIndex][0] = value << al
+    }
+
+    /// decode_mcu_DC_first for an edge block beyond the component's grid: the
+    /// block is coded in the stream, so decode it to keep the bit reader in step,
+    /// but discard the coefficient. The DC prediction still advances (the
+    /// reference's predictor runs over every coded block).
+    private mutating func decodeDCFirstDiscard(reader: inout BitReader, compIdx: Int,
+                                               lastDCVal: inout Int) throws {
+        var dc = components[compIdx].dcDecoder
+        let s = try dc.decode(reader: &reader)
+        components[compIdx].dcDecoder = dc
+        var value = 0
+        if s != 0 {
+            let bits = try reader.readBits(s)
+            value = extendValue(bits, bits: s)
+        }
+        value += lastDCVal
+        lastDCVal = value
     }
 
     /// decode_mcu_AC_first: the AC coefficients' first bits in the band Ss...Se.
@@ -195,7 +273,47 @@ struct ProgressiveScanDecoder {
                 coefficients[blockIndex][jpegNaturalOrder[k]] = value << al
             } else {
                 if r == 15 {
-                    k += 15  // ZRL
+                    k += 15  // ZRL: skip 15 zeroes, then the loop's k += 1
+                    k += 1
+                    continue
+                } else {
+                    eobRun = 1 << r
+                    if r != 0 {
+                        let bits = try reader.readBits(r)
+                        eobRun += bits
+                    }
+                    eobRun -= 1
+                    break
+                }
+            }
+            k += 1
+        }
+        components[compIdx].acDecoder = ac
+        return eobRun
+    }
+
+    /// decode_mcu_AC_first for an edge block beyond the component's grid: decode
+    /// to keep the bit reader in step, discard the coefficients.
+    private mutating func decodeACFirstDiscard(reader: inout BitReader, compIdx: Int,
+                                               eobRun: Int) throws -> Int {
+        var eobRun = eobRun
+        if eobRun > 0 {
+            eobRun -= 1
+            return eobRun
+        }
+        var ac = components[compIdx].acDecoder
+        var k = ss
+        while k <= se {
+            let rs = try ac.decode(reader: &reader)
+            let r = rs >> 4
+            let s = rs & 15
+            if s != 0 {
+                k += r
+                _ = try reader.readBits(s)
+            } else {
+                if r == 15 {
+                    k += 16
+                    continue
                 } else {
                     eobRun = 1 << r
                     if r != 0 {
@@ -260,6 +378,7 @@ struct ProgressiveScanDecoder {
                 // appending correction bits to the nonzero ones, until the run
                 // reaches its target zero coefficient.
                 while true {
+                    guard k < jpegNaturalOrder.count else { break }
                     let pos = jpegNaturalOrder[k]
                     if coefficients[blockIndex][pos] != 0 {
                         let bit = try reader.readBits(1)
@@ -300,6 +419,67 @@ struct ProgressiveScanDecoder {
                         }
                     }
                 }
+                k += 1
+            }
+            eobRun -= 1
+        }
+        components[compIdx].acDecoder = ac
+        return eobRun
+    }
+
+    /// decode_mcu_AC_refine for an edge block beyond the component's grid: the
+    /// block is coded in the stream, so decode it to keep the bit reader in step,
+    /// but discard the coefficients. The refinement walk reads the same bits; the
+    /// "already nonzero" tests see a zero block, so every position in the band is
+    /// a still-zero one and the run decrements over it — which matches the stream,
+    /// because the encoder coded this block's refinement against its own (discarded)
+    /// coefficients. To stay in step without the block's state, walk the band the
+    /// same way the in-grid version does but treat every coefficient as nonzero-free:
+    /// the correction bits are read and discarded, and newly-nonzero placements are
+    /// dropped.
+    private mutating func decodeACRefineDiscard(reader: inout BitReader, compIdx: Int,
+                                                eobRun: Int) throws -> Int {
+        var eobRun = eobRun
+        var ac = components[compIdx].acDecoder
+        var k = ss
+
+        if eobRun == 0 {
+            while k <= se {
+                let rs = try ac.decode(reader: &reader)
+                var r = rs >> 4
+                let s = rs & 15
+                if s != 0 {
+                    // A newly-nonzero coefficient: one bit gives its sign.
+                    _ = try reader.readBits(1)
+                } else {
+                    if r != 15 {
+                        eobRun = 1 << r
+                        if r != 0 {
+                            let bits = try reader.readBits(r)
+                            eobRun += bits
+                        }
+                        break
+                    }
+                }
+                // Walk the band: the discarded block has no state, so every
+                // position reads a correction bit (the encoder wrote one per
+                // position in the band for this block) and the run decrements
+                // over the still-zero positions until the target.
+                while true {
+                    guard k < jpegNaturalOrder.count else { break }
+                    _ = try reader.readBits(1)  // the correction bit, discarded
+                    r -= 1
+                    if r < 0 { break }
+                    k += 1
+                    if k > se { break }
+                }
+                k += 1
+            }
+        }
+
+        if eobRun > 0 {
+            while k <= se {
+                _ = try reader.readBits(1)  // the correction bit, discarded
                 k += 1
             }
             eobRun -= 1
